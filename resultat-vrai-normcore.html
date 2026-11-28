@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Grand Bobomètre — Votre résultat : Normcore (ou presque)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDEAE0;
+    --card:#FBFAF6;
+    --ink:#221F1B;
+    --ink-soft:#5C5648;
+    --ink-faint:#8A8374;
+    --border:#D8D1BE;
+    --gold:#B8862E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:radial-gradient(var(--border) 0.7px, transparent 0.7px);
+    background-size:22px 22px;
+    color:var(--ink);
+    font-family:'Libre Franklin', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:700px;
+    margin:0 auto;
+    padding:48px 20px 70px;
+  }
+  .site-kicker{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-bottom:6px;
+  }
+  .result-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(26px,4.5vw,34px);
+    margin:0 0 28px;
+    letter-spacing:-0.01em;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:22px;
+  }
+  .kicker2-standalone{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .persona-final{
+    border-radius:18px;
+    padding:34px 30px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(160deg, #B23A3A, #840c0c);
+  }
+  .persona-final h2{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(24px,4.5vw,32px);
+    margin:0 0 12px;
+    line-height:1.15;
+  }
+  .persona-final .tagline{
+    font-style:italic;
+    font-size:16.5px;
+    opacity:0.95;
+    margin:0 0 20px;
+    max-width:52ch;
+  }
+  .persona-final .body-text{
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:12px;
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  .persona-final .body-text p{
+    font-size:14.5px;
+    line-height:1.65;
+    margin:0 0 12px;
+  }
+  .persona-final .body-text p:last-child{margin-bottom:0;}
+  .persona-final .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .persona-final .meta-chip{
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.2);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:13px;
+    line-height:1.5;
+    flex:1;
+    min-width:220px;
+  }
+  .persona-final .meta-chip b{display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; opacity:0.75; margin-bottom:3px; font-weight:700;}
+  footer{
+    text-align:center;
+    color:var(--ink-faint);
+    font-size:12.5px;
+    margin-top:36px;
+  }
+  @media (max-width:600px){
+    .persona-final{padding:24px 20px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="site-kicker">🎯 Le Grand Bobomètre</div>
+  <h1 class="result-title">Votre résultat</h1>
+
+  <div class="kicker2-standalone">Votre persona dominant</div>
+  <div class="persona-final">
+    <h2>🧢 LE NORMCORE (OU PRESQUE)</h2>
+    <p class="tagline">« Je vis à Paris, mais je refuse de participer à votre délire. »</p>
+    <div class="body-text">
+      <p>Félicitations : vous êtes le grain de sable dans la machine à bobo. Enfin, c’est ce que vous répétez à qui veut l’entendre. Vous habitez Paris, vous aimez sortir, bien manger, boire des coups, et vous avez déjà payé 17 € un cocktail sans que cela vous fasse particulièrement plaisir. Mais vous refusez catégoriquement qu’on vous explique que ce prix est normal parce que le lieu possède « une vraie identité ».</p>
+      <p>Vous n’avez pas besoin que chaque aspect de votre existence soit une déclaration de goût. Vous travaillez, vous sortez, vous voyez vos potes, vous partez en vacances. Vous essayez surtout de ne pas transformer votre vie en projet personnel à optimiser.</p>
+      <p>Vous aimez les bonnes choses, évidemment : un bon resto à carte courte, une bonne bouteille et une petite terrasse. Mais votre limite psychologique est claire : à partir du moment où un café coûte 6,50 € et que le serveur vous explique qu’il provient d’une micro-ferme équitable d’Éthiopie torréfiée à Montreuil, vous commencez à soupçonner qu’on vous prend pour un con.</p>
+      <p>Vous avez peut-être même une Veja dans votre placard. Mais vous refusez de reconnaître que cela fait de vous un bobo.</p>
+      <p>Au fond, vous n’êtes pas contre les bobos : vous êtes contre le fait qu’on vous range avec eux.</p>
+    </div>
+    <div class="meta-row">
+      <div class="meta-chip"><b>Phrase fétiche</b>« Les gars, vous vous prenez vraiment trop la tête. »</div>
+      <div class="meta-chip"><b>Ennemi naturel</b>le mec qui vous explique pourquoi son café à 6,50 € est « une expérience ».</div>
+    </div>
+  </div>
+
+  <footer>Résultat individuel du Grand Bobomètre — répondu en toute franchise, ou presque.</footer>
+</div>
+</body>
+</html>

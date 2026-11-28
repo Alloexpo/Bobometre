@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Le Grand Bobomètre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDEAE0;
+    --paper-deep:#E4E0D2;
+    --card:#FBFAF6;
+    --ink:#221F1B;
+    --ink-soft:#5C5648;
+    --ink-faint:#8A8374;
+    --border:#D8D1BE;
+    --green:#0B5D3B;
+    --green-deep:#083F28;
+    --gold:#B8862E;
+    --rose:#A83A3A;
+    --focus:#1560D6;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      radial-gradient(var(--border) 0.7px, transparent 0.7px);
+    background-size: 22px 22px;
+    color:var(--ink);
+    font-family:'Libre Franklin', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+
+  /* ---------- Sticky progress ---------- */
+  .progress-bar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(237,234,224,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--border);
+    padding:10px 20px;
+  }
+  .progress-bar-inner{
+    max-width:720px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .progress-track{
+    flex:1;
+    height:6px;
+    border-radius:4px;
+    background:var(--border);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--green),var(--gold));
+    transition:width .35s ease;
+  }
+  .progress-label{
+    font-size:13px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .version-tag{
+    font-size:11px;
+    color:var(--ink-faint);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+    flex:none;
+    opacity:0.8;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:0 20px 100px;
+  }
+  .wrap-wide{
+    max-width:1440px;
+    margin:0 auto;
+    padding:0 20px 20px;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:56px 0 34px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom:38px;
+  }
+  .hero .kicker{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--green-deep);
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:14px;
+  }
+  .hero .kicker .line-chip{
+    width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block;
+  }
+  .hero h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(34px, 6vw, 54px);
+    line-height:1.04;
+    margin:0 0 18px;
+    letter-spacing:-0.01em;
+  }
+  .hero p{
+    font-size:16.5px;
+    line-height:1.6;
+    color:var(--ink-soft);
+    max-width:56ch;
+    margin:0 0 10px;
+  }
+  .hero .rule-note{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:14px;
+    font-size:14px;
+    color:var(--green-deep);
+    background:rgba(11,93,59,0.08);
+    border:1px solid rgba(11,93,59,0.25);
+    padding:7px 13px;
+    border-radius:100px;
+  }
+
+  /* ---------- Section header ---------- */
+  .section-header{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin:56px 0 20px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--border);
+  }
+  .section-header .badge{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:15px;
+    color:#fff;
+    width:34px;height:34px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex:none;
+    transform:translateY(4px);
+  }
+  .section-header h2{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:23px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+
+  /* ---------- Question card ---------- */
+  .qcard{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:24px 24px 18px;
+    margin-bottom:18px;
+    position:relative;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .qcard.answered{
+    border-color:rgba(11,93,59,0.4);
+    box-shadow: 0 0 0 1px rgba(11,93,59,0.12);
+  }
+  .qcard .qid{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--gold);
+    letter-spacing:0.02em;
+    margin-bottom:6px;
+  }
+  .qcard h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:19px;
+    margin:0 0 12px;
+    line-height:1.3;
+  }
+  .qcard .stem{
+    font-size:15px;
+    line-height:1.6;
+    color:var(--ink-soft);
+    margin-bottom:16px;
+  }
+  .qcard .stem p{margin:0 0 6px;}
+  .qcard .stem .scenario-line{
+    padding-left:14px;
+    border-left:2px solid var(--border);
+    margin:6px 0;
+  }
+  .qcard .stem .question-line{
+    font-style:italic;
+    color:var(--ink);
+  }
+
+  .options{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:11px;
+  }
+  .options .option:nth-child(5){
+    grid-column: 1 / -1;
+  }
+  @media (max-width:640px){
+    .options{ grid-template-columns: 1fr; }
+    .options .option:nth-child(5){ grid-column: auto; }
+  }
+  .option{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:14px 14px;
+    border:1.5px solid var(--border);
+    border-radius:10px;
+    cursor:pointer;
+    background:#fff;
+    transition: border-color .15s ease, background .15s ease;
+    position:relative;
+  }
+  .option:hover{
+    border-color:var(--green);
+    background:#F7FAF7;
+  }
+  .option:focus-visible{
+    outline:2px solid var(--focus);
+    outline-offset:2px;
+  }
+  .option .letter{
+    flex:none;
+    width:28px;height:28px;
+    border-radius:8px;
+    border:1.5px solid var(--ink-faint);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink-soft);
+    background:#fff;
+    margin-top:1px;
+    transition: all .15s ease;
+  }
+  .option .text{
+    flex:1;
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--ink);
+  }
+  .option .text strong{
+    font-weight:700;
+    color:var(--ink);
+  }
+  .stem strong{
+    font-weight:700;
+  }
+  .option .weight-badge{
+    flex:none;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:100px;
+    align-self:flex-start;
+    white-space:nowrap;
+    display:none;
+  }
+  .option.principal{
+    border-color:var(--green);
+    background:rgba(11,93,59,0.07);
+  }
+  .option.principal .letter{
+    background:var(--green);
+    border-color:var(--green);
+    color:#fff;
+  }
+  .option.principal .weight-badge{
+    display:inline-block;
+    background:var(--green);
+    color:#fff;
+  }
+  .option.secondaire{
+    border-color:var(--gold);
+    background:rgba(184,134,46,0.08);
+    border-style:dashed;
+  }
+  .option.secondaire .letter{
+    background:#fff;
+    border-color:var(--gold);
+    color:var(--gold);
+  }
+  .option.secondaire .weight-badge{
+    display:inline-block;
+    background:rgba(184,134,46,0.16);
+    color:var(--gold);
+    border:1px solid var(--gold);
+  }
+
+  /* ---------- Results ---------- */
+  .results-section{
+    margin-top:64px;
+    border-top:2px solid var(--ink);
+    padding-top:32px;
+  }
+  .results-section h2{
+    font-family:'Fraunces', serif;
+    font-size:27px;
+    font-weight:600;
+    margin:0 0 8px;
+  }
+  .results-section .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin:0 0 22px;
+    line-height:1.55;
+  }
+  .cta-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+  }
+  button.primary{
+    font-family:'Libre Franklin', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    background:var(--green-deep);
+    color:#fff;
+    border:none;
+    padding:13px 22px;
+    border-radius:100px;
+    cursor:pointer;
+    transition: background .15s ease, transform .1s ease;
+  }
+  button.primary:hover{background:var(--green);}
+  button.primary:active{transform:scale(0.98);}
+  button.primary:disabled{
+    background:var(--ink-faint);
+    cursor:not-allowed;
+  }
+  button.ghost{
+    font-family:'Libre Franklin', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    background:transparent;
+    color:var(--ink);
+    border:1.5px solid var(--ink);
+    padding:12px 20px;
+    border-radius:100px;
+    cursor:pointer;
+    transition: background .15s ease;
+  }
+  button.ghost:hover{background:rgba(0,0,0,0.05);}
+
+  .missing-note{
+    font-size:14px;
+    color:var(--rose);
+    margin:0 0 18px;
+    display:none;
+  }
+  .missing-note.show{display:block;}
+
+  #resultsOutput{display:none;}
+  #resultsOutput.show{display:block;}
+
+  .summary-string{
+    font-family:'SF Mono','Cascadia Code','Consolas', monospace;
+    font-size:13.5px;
+    line-height:1.9;
+    background:var(--ink);
+    color:#F3F1E8;
+    padding:18px 20px;
+    border-radius:10px;
+    word-break:break-word;
+    margin-bottom:24px;
+  }
+
+  table.results-table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+    font-size:13.5px;
+  }
+  table.results-table th, table.results-table td{
+    text-align:left;
+    padding:10px 14px;
+    border-bottom:1px solid var(--border);
+  }
+  table.results-table th{
+    background:var(--paper-deep);
+    font-weight:700;
+    font-family:'SF Mono','Cascadia Code','Consolas', monospace;
+    font-size:11.5px;
+    letter-spacing:0.02em;
+    color:var(--ink-soft);
+  }
+  table.results-table td.letter-cell{
+    font-family:'SF Mono','Cascadia Code','Consolas', monospace;
+    font-weight:700;
+    color:var(--green-deep);
+    width:36px;
+  }
+  table.results-table td.opt-cell{
+    color:var(--ink-soft);
+  }
+  table.results-table tr:last-child td{border-bottom:none;}
+
+  footer{
+    text-align:center;
+    color:var(--ink-faint);
+    font-size:13px;
+    margin-top:40px;
+  }
+
+  @media (max-width:600px){
+    .qcard{padding:18px 16px 14px;}
+    .hero{padding:40px 0 26px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+
+  /* ---------- Rosace / Profil ---------- */
+  :root{
+    --c-antibobo:#B23A3A;
+    --c-intello:#B8862E;
+    --c-engage:#0B5D3B;
+    --c-techbro:#2E6E9E;
+    --c-premium:#6B4A8A;
+  }
+
+  #profileOutput{display:none;}
+  #profileOutput.show{display:block;}
+
+  .rosace-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:28px;
+    margin:0 0 6px;
+  }
+  .rosace-sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin:0 0 28px;
+    max-width:56ch;
+    line-height:1.55;
+  }
+
+  .rosace-chart-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:28px 12px 24px;
+    margin-bottom:20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .rosace-chart-card svg{width:100%; height:auto; max-width:1300px;}
+  .gravity-caption{
+    margin-top:-6px;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:#221F1B;
+    color:#F3F1E8;
+    padding:10px 20px;
+    border-radius:100px;
+  }
+  .gravity-caption-label{
+    font-size:10.5px;
+    letter-spacing:0.05em;
+    color:#C9C2AE;
+    text-transform:uppercase;
+  }
+  .gravity-caption-value{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:14.5px;
+  }
+
+  .rosace-side-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:24px;
+    margin-bottom:20px;
+  }
+  .rosace-side-card #personaLegend{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap:20px 28px;
+  }
+
+  .side-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:16px;
+    margin:0 0 16px;
+  }
+  .persona-row{
+    margin-bottom:18px;
+  }
+  .persona-row:last-child{margin-bottom:0;}
+  .persona-row-top{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-bottom:7px;
+  }
+  .persona-icon{
+    width:26px;height:26px;
+    border-radius:50%;
+    flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;
+    border:2px solid #fff;
+    box-shadow:0 0 0 1px var(--border);
+  }
+  .persona-row-label{
+    font-size:13.5px;
+    font-weight:600;
+    flex:1;
+  }
+  .persona-row-score{
+    font-size:12.5px;
+    font-variant-numeric:tabular-nums;
+    color:var(--ink-soft);
+    flex:none;
+  }
+  .persona-row-track{
+    display:block;
+    width:100%;
+    height:8px;
+    border-radius:4px;
+    background:var(--paper-deep);
+    overflow:hidden;
+  }
+  .persona-row-fill{
+    display:block;
+    height:100%;
+    border-radius:4px;
+    width:0%;
+    transition:width .5s ease;
+  }
+  .persona-row-punchline{
+    font-size:12px;
+    font-style:italic;
+    color:var(--ink-faint);
+    margin:6px 0 0;
+    line-height:1.4;
+    padding-left:35px;
+  }
+
+  .synthesis-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:22px 24px;
+    margin-bottom:36px;
+  }
+  .synthesis-card h3{
+    font-family:'Fraunces', serif;
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 10px;
+  }
+  .synthesis-card p{
+    font-size:14.5px;
+    line-height:1.65;
+    color:var(--ink-soft);
+    margin:0 0 10px;
+  }
+  .synthesis-card p:last-child{margin-bottom:0;}
+  .synthesis-card .gravity-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    font-weight:600;
+    background:var(--paper-deep);
+    border:1px solid var(--border);
+    padding:6px 12px;
+    border-radius:100px;
+    margin-top:6px;
+  }
+
+  /* Final persona reveal card */
+  .persona-final{
+    border-radius:18px;
+    padding:34px 30px;
+    margin-bottom:20px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+  }
+  .persona-final .kicker2{
+    font-size:13px;
+    font-weight:700;
+    opacity:0.85;
+    margin-bottom:10px;
+  }
+  .persona-final h2{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(24px,4vw,32px);
+    margin:0 0 12px;
+    line-height:1.15;
+  }
+  .persona-final .tagline{
+    font-style:italic;
+    font-size:16.5px;
+    opacity:0.95;
+    margin:0 0 20px;
+    max-width:52ch;
+  }
+  .persona-final .body-text{
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:12px;
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  .persona-final .body-text p{
+    font-size:14.5px;
+    line-height:1.65;
+    margin:0 0 12px;
+  }
+  .persona-final .body-text p:last-child{margin-bottom:0;}
+  .persona-final .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .persona-final .meta-chip{
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.2);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:13px;
+    line-height:1.5;
+    flex:1;
+    min-width:220px;
+  }
+  .persona-final .meta-chip b{display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; opacity:0.75; margin-bottom:3px; font-weight:700;}
+
+  .kicker2-standalone{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+
+  .hybrid-announce{
+    margin-bottom:20px;
+  }
+  .hybrid-announce h2{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(21px,3.4vw,27px);
+    margin:0 0 8px;
+    line-height:1.2;
+    color:var(--ink);
+  }
+  .hybrid-announce p{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin:0;
+    max-width:60ch;
+  }
+
+  .persona-final-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:20px;
+    align-items:start;
+  }
+  @media (max-width:760px){
+    .persona-final-grid{ grid-template-columns: 1fr; }
+  }
+  .persona-final-grid .persona-final{
+    margin-bottom:0;
+  }
+
+  .details-toggle{
+    background:none;
+    border:none;
+    padding:0;
+    color:var(--green-deep);
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    margin: 8px 0 22px;
+  }
+  #detailsBlock{display:none;}
+  #detailsBlock.show{display:block;}
+
+  .pcard{margin-bottom:14px; padding:0;}
+  .pcard > summary{list-style:none; cursor:pointer; padding:22px 26px 24px; display:grid; grid-template-columns:1fr auto; gap:6px 16px; align-items:center; position:relative;}
+  .pcard > summary::-webkit-details-marker{display:none;}
+  .pcard > summary::after{content:"▾"; position:absolute; right:22px; bottom:5px; font-size:13px; opacity:.8; transition:transform .2s;}
+  .pcard[open] > summary::after{transform:rotate(180deg);}
+  .pcard-title h2{margin:0 0 6px; font-size:clamp(20px,3.6vw,26px);}
+  .pcard-intro{display:block; font-size:14.5px; line-height:1.5; font-style:italic; opacity:.95; max-width:56ch;}
+  .pcard-pct{font-family:'Fraunces', serif; font-weight:700; font-size:clamp(30px,6vw,44px); line-height:1;}
+  .pcard-bar{grid-column:1 / -1; height:7px; border-radius:4px; background:rgba(255,255,255,.22); overflow:hidden;}
+  .pcard-bar i{display:block; height:100%; background:#fff; border-radius:4px;}
+  .pcard-body{padding:4px 26px 26px;}
+  .pcard .tagline{font-style:italic; font-size:16.5px; margin:0 0 16px;}
+  .persona-row{cursor:pointer;}
+  .persona-row:focus-visible{outline:2px solid var(--green-deep); outline-offset:3px;}
+  @media (max-width:600px){ .pcard > summary{padding:18px 18px 16px;} .pcard-body{padding:2px 18px 20px;} }
+
+  /* ================= v1.7 : confort, mobile, thème ================= */
+  :root{ --surface:#fff; --hover-bg:#F7FAF7; --bar-bg:rgba(237,234,224,0.92); --gold-deep:#8A6218; }
+  html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
+  body{padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);}
+  .option, button, .persona-row, summary{touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
+  .progress-bar{background:var(--bar-bg); padding-top:calc(10px + env(safe-area-inset-top));}
+  .progress-bar-inner{max-width:920px;}
+  .progress-track{display:flex; gap:3px; height:8px; background:none; border-radius:0; overflow:visible; align-items:center;}
+  .progress-track .seg{height:8px; background:var(--border); border-radius:3px; overflow:hidden; min-width:4px;}
+  .progress-track .seg i{display:block; height:100%; width:0; transition:width .35s ease;}
+  .progress-now{max-width:920px; margin:6px auto 0; font-size:12.5px; font-weight:600; color:var(--ink-soft); min-height:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .progress-now:empty{display:none;}
+  .theme-btn{flex:none; width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:transparent; color:var(--ink-soft); font-size:16px; line-height:1; cursor:pointer;}
+  .theme-btn:hover{border-color:var(--ink-faint);}
+  .qcard .qid{color:var(--gold-deep);}
+  .option{position:relative; min-height:56px;}
+  .option .weight-badge{position:absolute; top:-11px; right:12px; display:none; font-size:11.5px; box-shadow:0 0 0 3px var(--card);}
+  .option.principal .weight-badge, .option.secondaire .weight-badge{display:inline-block;}
+  .option.secondaire .weight-badge{background:#FBF1D9; color:var(--gold-deep); border:1px solid var(--gold);}
+  .option.principal, .option.secondaire{margin-top:2px;}
+  .hint{margin:14px 0 0; padding:10px 14px; border-radius:10px; background:rgba(184,134,46,0.10); border:1px dashed var(--gold); font-size:14px; line-height:1.5; color:var(--ink);}
+  .hint[hidden]{display:none;}
+  .float-reveal{position:fixed; left:50%; transform:translate(-50%, 0); bottom:calc(16px + env(safe-area-inset-bottom)); z-index:60; box-shadow:0 6px 20px rgba(0,0,0,0.28); padding:14px 26px; white-space:nowrap; animation:floatIn .3s ease both;}
+  .float-reveal[hidden]{display:none;}
+  @keyframes floatIn{from{opacity:0; transform:translate(-50%, 14px);} to{opacity:1; transform:translate(-50%, 0);}}
+  .side-hint{font-family:'Libre Franklin', sans-serif; font-weight:500; font-size:12px; color:var(--ink-faint); margin-left:8px;}
+  .rosace-side-card{padding:18px 20px;}
+  .rosace-side-card #personaLegend{grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;}
+  .persona-row{margin:0; padding:10px 12px 12px; border:1px solid var(--border); border-radius:12px; min-height:48px; background:var(--card);}
+  .persona-row:hover{border-color:var(--ink-faint);}
+  .persona-row-top{margin-bottom:8px;}
+  .persona-row-punchline{display:none;}
+  .share-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:0 0 20px;}
+  .share-note{font-size:13px; color:var(--ink-soft);}
+  .persona-final .body-text{line-height:1.75;}
+  .persona-final .body-text p{font-size:15.5px; line-height:1.75; max-width:68ch;}
+  .pcard{animation:rise .55s ease both; animation-delay:calc(var(--i, 0) * 90ms);}
+  @keyframes rise{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+  .pcard-zero > summary{padding:12px 22px; grid-template-columns:1fr auto; gap:0 12px;}
+  .pcard-zero > summary::after{display:none;}
+  .pcard-zero .pcard-title h2{font-size:17px; margin:0; font-weight:600;}
+  .pcard-zero .pcard-pct{font-size:20px;}
+  .pcard-zero .pcard-bar{display:none;}
+  .radar-grow{transform-origin:500px var(--oy, 460px); animation:grow .9s cubic-bezier(.2,.8,.2,1) both;}
+  @keyframes grow{from{transform:scale(.08); opacity:0;} to{transform:scale(1); opacity:1;}}
+  @media (prefers-reduced-motion: reduce){ .pcard, .radar-grow, .float-reveal{animation:none !important;} }
+  @media (max-width:640px){
+    .wrap, .wrap-wide{padding-left:14px; padding-right:14px;}
+    .hero h1{font-size:40px;}
+    .hero p{font-size:16.5px; line-height:1.65;}
+    .qcard{padding:18px 14px 14px; border-radius:12px;}
+    .qcard h3{font-size:20px;}
+    .qcard .stem{font-size:16px; line-height:1.65;}
+    .options{gap:14px;}
+    .option{padding:15px 14px;}
+    .option .text{font-size:16px; line-height:1.6;}
+    .option .letter{width:30px; height:30px; font-size:13.5px;}
+    .section-header{position:static; margin-top:44px;}
+    .section-header h2{font-size:21px;}
+    .cta-row button, .share-row button{width:100%;}
+    .rosace-chart-card{padding:14px 2px 18px; border-radius:12px;}
+    .rosace-side-card #personaLegend{grid-template-columns:1fr;}
+    .side-hint{display:block; margin:4px 0 0;}
+    .gravity-caption{flex-wrap:wrap; justify-content:center; padding:10px 16px; text-align:center; max-width:94%;}
+    .persona-final .body-text{padding:16px 15px;}
+    .persona-final .body-text p{font-size:16px;}
+    .pcard-intro{font-size:15px;}
+    table.results-table td.opt-cell, table.results-table th:nth-child(3){display:none;}
+    .rosace-title{font-size:25px;}
+    .results-section h2{font-size:24px;}
+  }
+  @media (max-width:480px){ .version-tag{display:none;} .progress-bar{padding-left:14px; padding-right:14px;} }
+  @media (max-width:640px){ .float-reveal{left:14px; right:14px; width:auto; transform:none; animation:none;} .float-reveal{white-space:normal;} }
+  :root[data-theme="dark"]{ --paper:#161411; --paper-deep:#24201B; --card:#1F1C18; --ink:#F2EFE6; --ink-soft:#C3BCAA; --ink-faint:#928B79; --border:#3A352D;
+--green:#46B583; --green-deep:#8EDBB5; --gold:#D9A441; --gold-deep:#E2B866; --rose:#E88888; --focus:#7FB0FF; --surface:#26221D; --hover-bg:#2C2823; --bar-bg:rgba(22,20,17,0.92); }
+
+html[data-theme="dark"] body{color-scheme:dark;}
+html[data-theme="dark"] .option, html[data-theme="dark"] .option .letter, html[data-theme="dark"] .option.secondaire .letter{background:var(--surface);}
+html[data-theme="dark"] .option:hover{background:var(--hover-bg);}
+html[data-theme="dark"] .option.principal{background:rgba(70,181,131,0.14);}
+html[data-theme="dark"] .option.principal .letter, html[data-theme="dark"] .option.principal .weight-badge{background:#0B5D3B;border-color:#46B583;color:#fff;}
+html[data-theme="dark"] .option.secondaire{background:rgba(217,164,65,0.12);}
+html[data-theme="dark"] .option.secondaire .weight-badge{background:#3A2E14;color:#F0C877;border-color:var(--gold);}
+html[data-theme="dark"] button.primary{background:#0B5D3B;}
+html[data-theme="dark"] button.primary:hover{background:#0F7549;}
+html[data-theme="dark"] .summary-string{background:#0E0D0B;border:1px solid var(--border);}
+html[data-theme="dark"] .hero .rule-note{background:rgba(70,181,131,0.12);border-color:rgba(70,181,131,0.35);}
+html[data-theme="dark"] .qcard.answered{border-color:rgba(70,181,131,0.5);}
+html[data-theme="dark"] .rosace-chart-card{background:#F7F4EA;}
+html[data-theme="dark"] .hint{background:rgba(217,164,65,0.12);}
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){ --paper:#161411; --paper-deep:#24201B; --card:#1F1C18; --ink:#F2EFE6; --ink-soft:#C3BCAA; --ink-faint:#928B79; --border:#3A352D;
+--green:#46B583; --green-deep:#8EDBB5; --gold:#D9A441; --gold-deep:#E2B866; --rose:#E88888; --focus:#7FB0FF; --surface:#26221D; --hover-bg:#2C2823; --bar-bg:rgba(22,20,17,0.92); }
+
+html:not([data-theme="light"]) body{color-scheme:dark;}
+html:not([data-theme="light"]) .option, html:not([data-theme="light"]) .option .letter, html:not([data-theme="light"]) .option.secondaire .letter{background:var(--surface);}
+html:not([data-theme="light"]) .option:hover{background:var(--hover-bg);}
+html:not([data-theme="light"]) .option.principal{background:rgba(70,181,131,0.14);}
+html:not([data-theme="light"]) .option.principal .letter, html:not([data-theme="light"]) .option.principal .weight-badge{background:#0B5D3B;border-color:#46B583;color:#fff;}
+html:not([data-theme="light"]) .option.secondaire{background:rgba(217,164,65,0.12);}
+html:not([data-theme="light"]) .option.secondaire .weight-badge{background:#3A2E14;color:#F0C877;border-color:var(--gold);}
+html:not([data-theme="light"]) button.primary{background:#0B5D3B;}
+html:not([data-theme="light"]) button.primary:hover{background:#0F7549;}
+html:not([data-theme="light"]) .summary-string{background:#0E0D0B;border:1px solid var(--border);}
+html:not([data-theme="light"]) .hero .rule-note{background:rgba(70,181,131,0.12);border-color:rgba(70,181,131,0.35);}
+html:not([data-theme="light"]) .qcard.answered{border-color:rgba(70,181,131,0.5);}
+html:not([data-theme="light"]) .rosace-chart-card{background:#F7F4EA;}
+html:not([data-theme="light"]) .hint{background:rgba(217,164,65,0.12);}
+
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar">
+  <div class="progress-bar-inner">
+    <div class="version-tag">v1.7 · 28/11/26</div>
+    <div class="progress-track" id="progressTrack" aria-hidden="true"></div>
+    <div class="progress-label" id="progressLabel">0 / 33 répondu</div>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Changer le thème clair ou sombre">◐</button>
+  </div>
+  <div class="progress-now" id="progressNow" aria-live="polite"></div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker"><span class="line-chip"></span> Une réponse principale, une secondaire</div>
+    <h1>Le Grand<br>Bobomètre</h1>
+    <p>33 questions sur votre logement, vos trajets, vos courses, vos vacances et le reste. Choisissez la réponse qui vous ressemble le plus (votre principale), et si une deuxième vous parle aussi, ajoutez-la comme secondaire.</p>
+    <div class="rule-note">🎯 Une réponse principale (70%) — une secondaire si le cœur balance (30%)</div>
+  </div>
+
+  <div id="quizRoot"></div>
+</div>
+
+<div class="wrap-wide">
+  <div class="results-section">
+    <h2>Vos résultats</h2>
+    <p class="sub">Chaque réponse nourrit un des cinq profils ci-dessous. Voici comment vous vous répartissez entre eux. Votre profil se débloque dès 10 questions répondues — inutile d'aller jusqu'à la dernière si vous êtes pressé.</p>
+    <div class="cta-row">
+      <button class="primary" id="revealBtn">Voir mon profil</button>
+      <button class="ghost" id="resetBtn">Tout réinitialiser</button>
+    </div>
+    <p class="missing-note" id="missingNote"></p>
+
+    <div id="profileOutput">
+
+      <h3 class="rosace-title">La Rosace de Boboïtude</h3>
+      <p class="rosace-sub">Chacune de vos réponses nourrit un des cinq profils ci-dessous. La forme de votre rosace et son centre de gravité racontent votre équilibre personnel.</p>
+
+      <div class="rosace-chart-card" id="radarChartContainer"></div>
+
+      <div class="rosace-side-card">
+        <h4 class="side-title">Votre profil en un coup d’œil <span class="side-hint">Touchez un profil pour le lire</span></h4>
+        <div id="personaLegend"></div>
+      </div>
+
+      <div class="share-row">
+        <button type="button" class="primary" id="shareBtn">Partager mon profil</button>
+        <span class="share-note" id="shareNote"></span>
+      </div>
+
+      <div id="personaFinalContainer"></div>
+
+      <button class="details-toggle" id="detailsToggle">Voir le détail de mes réponses</button>
+      <div id="detailsBlock">
+        <div class="summary-string" id="summaryString"></div>
+        <table class="results-table" id="summaryTable">
+          <thead><tr><th>Question</th><th>Réponse</th><th>Ce que vous avez coché</th></tr></thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button type="button" class="primary float-reveal" id="floatReveal" hidden>Voir mon profil</button>
+
+<div class="wrap">
+  <footer>Répondu en toute franchise, ou presque.</footer>
+</div>
+
+<script type="application/json" id="quizData">
+[{"id": "I", "title": "🏠 HABITAT", "questions": [{"qid": "Q01", "title": "L’immobilier", "stem": ["On vous propose :", "42 m² dans le 10e, parquet, moulures, cheminée, petite cour intérieure : 1 650 € ;", "65 m² à **Ivry-sur-Seine**, à 10 min du RER C, quartier calme, parking : 1 200 €."], "options": ["Faut arrêter les conneries. Un coin tranquille, 23 m² supplémentaires et un parking pour 450 balles de moins, il n’y a même pas de débat.", "42 m² : les moulures et la cour, ça a beaucoup de charme quand même.", "**Ivry** sans hésiter : cette ville est vraiment très sympa : recyclerie, épicerie solidaire, tiers-lieu..et la mairie subventionne même un petit festival de théâtre !", "Le 42 m² par défaut : il y a quand même pas grand-chose pour sortir à **Ivry**…", "Le 10e !!! Plutôt crever que de passer ma vie à dire \"**Ivry**, c’est pas si loin\" ou \"la banlieue c’est sympa en vrai\"."]}, {"qid": "Q02", "title": "L'appartement", "stem": ["Vous devez choisir entre cinq appartements, tous à Paris et au même prix. Lequel vous correspond le mieux ?"], "options": ["Je prends celui avec le grand salon. J'ai envie de pouvoir inviter du monde, faire dîner dix personnes, mettre de la musique. Tant qu'à avoir un appart parisien, autant qu'il serve aussi à recevoir. Pouvoir s'orga avec un groupe Whatsapp de copro ça me semble vraiment essentiel...et puis si on peut un peu réseauter...pourquoi s'en priver ?", "Je prends celui qui donne sur une petite cour calme, même s'il est au premier étage et un peu moins lumineux. Si j'ai un petit balcon où mettre mes plantes et fumer mes **Toscanello** avec le café le matin, alors c'est parfait.", "Je veux du charme même s’il s’agit d’une petite surface. Je vais prêter attention à des trucs très concrets : local vélo, cour avec tri bien pensé, et s’il y a des jeunes qui habitent dans l'immeuble c’est un plus. S'il n'y a que des propriétaires de 70 ans c’est pas possible.", "Je regarde surtout la lumière, la hauteur sous plafond et la circulation entre les pièces. Si je peux avoir de grandes fenêtres, de beaux volumes et une cuisine avec ilot, je prends. Le sixième sans ascenseur, très peu pour moi.", "Je prends le plus pratique. Une pièce à vivre respectable, une vraie cuisine, une chambre où je peux mettre un lit et des rangements, et si possible pas de travaux à prévoir. Je préfère un appartement bien foutu et facile à vivre plutôt qu'un truc plein de charme mais où chaque meuble va coûter une blinde parce qu'il doit être fabriqué sur mesure."]}, {"qid": "Q03", "title": "La déco intérieure", "stem": ["Vous venez d'emménager dans votre appartement parisien. Comment est-ce que vous l'ameublez et le décorez ?"], "options": ["Je vais surtout chiner et récupérer. Une vieille table en bois trouvée sur **Leboncoin**, une lampe des années 70 récupérée chez **Emmaüs**, des plantes partout et des affiches de concerts ou d'expos punaisées au mur. J'aime bien quand mon appart a un peu vécu : rien n'est vraiment assorti, mais tout a une histoire...et je préfère largement ça à acheter un ensemble de meubles neufs juste pour que ça fasse joli.", "**IKEA** c’est quand même bien pratique pour les meubles et le canapé. Je rajoute simplement quelques cadres et affiches, deux-trois plantes achetées chez **Leroy-Merlin** et des photos des potes dans les toilettes...mais qu'on soit bien d'accord, mettre 300 € dans une lampe n’est pas ma priorité.", "J'aime bien mélanger les choses : un beau meuble contemporain, le fauteuil d'un artisan du 11e, des rideaux **Bonsoirs**., des livres, quelques objets rapportés de voyage… Je préfère acheter progressivement des pièces que j'aime plutôt que de meubler tout l'appartement en une fois.", "J'aime bien avoir des trucs assez actuels et surtout de bonne qualité : un canapé **Maison du monde**, une jolie table **SKLUM**, des luminaires un peu design, quelques pièces de déco... en revanche j’ai mis le budget dans le setup et la domotique : rétroprojecteur 4K, installation son, éclairage connecté, robot aspirateur piloté avec mon appli Home.", "Mon appartement est probablement un peu trop rempli. J'ai une grande bibliothèque avec des romans et des classiques français, des affiches d'expositions, des cartes, des vieilles éditions, quelques objets rapportés de voyage… Ça finit un peu en cabinet de curiosités, mais j'aime bien que chaque objet raconte quelque chose."]}]}, {"id": "II", "title": "🚲 MOBILITÉ", "questions": [{"qid": "Q04", "title": "Les déplacements dans Paris", "stem": ["Quand vous devez traverser Paris pour aller travailler, voir des amis ou sortir, comment choisissez-vous votre moyen de transport ?"], "options": ["Je regarde d’abord le temps que ça va me prendre sur **Citymapper**. Métro, trottinette ou vélo électrique, **Bolt**…Tant que je n’arrive pas en sueur, je suis tout-terrain.", "Je marche beaucoup pour flâner mais j’utilise mon vélo électrique et je prends le métro pour les plus longues distances. En revanche, après une soirée, s’il est tard, je rentre en **Uber** : aucune envie d’attendre trop longtemps sur les quais du métro ou de prendre le RER.", "Je fais la plupart de mes trajets à vélo et même quelques-uns en bus. Quand j’ai le temps, c’est souvent le meilleur moyen de profiter de Paris sans subir les touristes dans les rames de métro bondées. Je ne regarde pas mon temps de trajet à la minute près : ça dépend surtout de l’humeur du moment.", "Mon vélo dans presque 100% des cas ! Franchement je préfère ça au métro. Avec mon panier je peux m'arrêter faire les courses, passer voir quelqu'un, rentrer par un autre chemin…J'ai l'impression de me réapproprier Paris comme ça.", "Je ne fais pas de vélo : je marche et prends le métro ou le RER. S’il faut prendre un **Uber** parce qu’il y a plus de métro ou que j’ai la flemme, je prends un **Uber**."]}, {"qid": "Q05", "title": "Quelle mobilité urbaine pour demain ?", "stem": ["À Paris, la place de la voiture diminue et celle du vélo augmente. Comment voyez-vous cette évolution ?"], "options": ["Il faudrait vraiment réduire les livreurs à vélo qui roulent sur les trottoirs, les scooters garés n’importe où, les camionnettes des entreprises de service ou du BTP qui occupent la rue pendant des heures…À un moment, tu ne peux plus t'entendre en terrasse sans avoir du bruit, des moteurs, des livraisons ou des travaux autour de toi. J’aimerais bien qu’on relégue en banlieue certaines activités.", "Entre les véhicules électriques, les voitures autonomes, l’autopartage et des transports en commun vraiment connectés et décarbonnés, je pense qu’on peut avoir une ville beaucoup plus fluide sans interdire la voiture partout.", "Il faut éradiquer la voiture à Paris. Je fais du vélo tous les jours, je me fais frôler, klaxonner, j’évite des portières, je respire les pots d’échappement… et derrière t’as un mec dans son énorme SUV qui prend la moitié de la rue pour faire trois kilomètres. À ce niveau-là, c’est plus un moyen de transport, c’est un problème de confiance en soi je sais pas.", "La voiture, c’est quand même nécessaire. Je fais du vélo le dimanche le long du canal, hein, mais courses, déménagements, week-ends, boulot loin, horaires décalés : tout le monde ne vit pas à cinq minutes d’une station de métro. Et les artisans, les livreurs, les familles, ils font comment si tu rends la voiture impossible ?", "Je suis évidemment pour le vélo, mais je trouve le débat un peu binaire. La vraie question n’est pas “pour ou contre la voiture”, c’est la répartition de l’espace public et les arbitrages qu’on accepte collectivement. Développons d’abord massivement le métro et le bus avant de supprimer des voies."]}]}, {"id": "III", "title": "🍅 ALIMENTATION, VÊTEMENTS & ACHATS", "questions": [{"qid": "Q06", "title": "Les courses alimentaires", "stem": ["Quand vous faites vos courses alimentaires à Paris, vous vous organisez comment ?"], "options": ["Je fais au plus simple. J’ai probablement un **Franprix** ou un **Carrefour City** à côté de chez moi, donc je prends ce qu’il me faut en rentrant du boulot. Pour les grosses courses, je peux faire un **Monoprix** ou un **Super U**, mais je ne vais pas traverser Paris pour acheter trois tomates.", "J’ai mes petites habitudes. Je peux faire le marché pour les fruits et légumes, passer chez le boulanger, prendre du fromage chez un bon fromager… Je trouve ça plus agréable que de tout prendre dans un supermarché, surtout quand je connais les commerçants.", "Je fais pas mal de choses chez **Biocoop**, notamment en vrac : pâtes, riz, légumineuses, céréales, parfois même l’huile ou les produits ménagers. Je vais aussi au marché pour les fruits et légumes, et je regarde l’origine, la saison et les conditions de production. Je complète dans un supermarché seulement s’il me manque vraiment quelque chose.", "Je fais surtout en fonction de mon emploi du temps. Je peux commander en ligne, passer chez **Monoprix** en bas de chez moi ou prendre deux-trois trucs chez **Franprix**. J’utilise aussi pas mal **Too Good To Go** pour récupérer un panier chez un resto ou une boulangerie sur le chemin du retour. Et quand j’ai envie de cuisiner quelque chose de vraiment bon, je vais chercher les produits dans une bonne épicerie ou au marché.", "J’ai quelques adresses que je préfère ne pas changer. Je peux prendre les légumes au marché, le pain chez un très bon boulanger, le poisson chez mon poissonnier et avoir deux ou trois épiceries que j’aime particulièrement. Je vais rarement faire toutes mes courses au supermarché mais si je dois le faire ce sera **Monoprix** : j’aime bien choisir les produits et privilégier la qualité."]}, {"qid": "Q07", "title": "Le restaurant", "stem": ["Vous prévoyez un petit restaurant avec un couple d'amis à Paris. C'est vous qui proposez. Vous choisissez quoi ?"], "options": ["Je cherche surtout un endroit sympa et où on sait qu’on va bien manger. Je regarde ce qu’il y a dans le quartier, je prends un truc avec de bonnes notes et voilà. Une bonne viande dans une brasserie ou un italien ça fait toujours plaisir. Un **Bouillon Pigalle** ou un restau asiat', ça me va très bien.", "Je vais probablement regarder ce qui vient d’ouvrir, les petites adresses ajoutées par les potes sur **Mapstr** ou les endroits que je vois passer sur **Instagram**. J’aime bien trouver un truc un concept un peu nouveau, avec une bonne ambiance, des plats à partager pour pouvoir manger et prendre un verre en même temps.", "Je vais plutôt chercher une adresse qui a quelque chose à raconter. Un restaurant avec une vraie cuisine, des produits bien choisis, une carte courte et qui change, éventuellement petit producteur ou une démarche intéressante. Je préfère ça à un endroit simplement à la mode. Tu connais **Les Résistants**, un bistrot engagé dans le 10e ?", "Je regarde d’abord la personnalité du lieu. J’aime bien découvrir une adresse authentique et à taille humaine. Et si mes amis me demandent pourquoi j’ai choisi celui-là, j’aime bien pouvoir leur dire ce qu’il a de particulier.", "Si mon carnet d’adresse est intarissable, je regarde surtout qui est derrière le restaurant. J’aime bien connaître le chef, son parcours et le type de cuisine qu’il propose. Au début je ne jurais que par les bistronomiques mais **Septime** m’a appris que quand on aime on ne compte pas. Quand j’ai des envies plus simples je peux aussi réserver dans une pizzeria créa si les compos et la pâte sont vraiment intéressants. Je préfère largement une petite adresse à un endroit devenu à la mode sur **Instagram**. Et si je vois que tout le monde en parle parce qu’un influenceur vient d’y dîner, ça me donne presque envie d’attendre quelques mois."]}, {"qid": "Q08", "title": "Le vestiaire", "stem": ["Vous devez renouveler quelques pièces de votre vestiaire. Vous regardez ce qui se fait en ce moment et vous choisissez ce que vous allez acheter."], "options": ["Je regarde un peu ce qui se fait en ce moment, surtout sur réseaux et chez les gens que je vois à Paris. Une bonne paire de **Salomon**, une veste technique **Carhartt**, un petit hoodie **Octobre** et une casquette **Patagonia**… si je trouve ça cool et que ça me va, je prends. J’aime bien avoir deux-trois pièces qui donnent un peu de gueule à une tenue.", "Je prends ce qui me va et qui tient la route. Un **Levi’s** 501, un bon sweat, une veste et des chemises chez **Uniqlo** ou **Zara**. Je ne vais pas changer ma garde-robe tous les six mois parce qu’**Instagram** a décidé qu’une nouvelle coupe était tendance. Et de toutes manières je n’aime pas le shopping.", "J’essaie surtout d’acheter moins et faire durer. Je regarde la matière (surtout depuis le **Cash Investigation** sur la culture du coton !), la fabrication et si je vais réellement porter la pièce pendant plusieurs années. Si je peux trouver ça en seconde main ou chez une marque comme **Faguo** ou **Odaje** qui produit correctement, c’est encore mieux.", "J’aime bien avoir un côté un peu dandy, mais sans suivre les tendances. Une veste en tweed ou en laine, une belle chemise, un pantalon bien coupé, des derbies, un col roulé l’hiver… Je peux porter une montre ancienne ou une vieille paire de lunettes qui a dix ans. J’aime les belles matières, les coupes classiques et les petits détails qui donnent du caractère à une tenue. L’idée, c’est d’être élégant sans avoir l’air de sortir d’un shooting de mode.", "J’aime surtout dénicher des créateurs indépendants : j’avais un sac **Polène** bien avant que ça devienne courant. Je peux mettre 400 € dans une veste ou 250 € dans un pull si la coupe et la matière sont irréprochables. Je préfère avoir quelques très belles pièces, en petite série ou designées par un créateur parisien plutôt que d’acheter beaucoup de vêtements. Il faut que la marque reste relativement confidentielle : dès que tout le monde commence à porter la même chose, elle m’intéresse un peu moins."]}, {"qid": "Q09", "title": "Le dernier achat à plus de 100 €", "stem": ["Quel est votre dernier achat à plus de 100 € dont vous êtes vraiment content ?"], "options": ["Une édition reliée d’un livre que j’ai déjà en poche, « parce que l’objet compte ».", "Un pull en cachemire d’un petit créateur, « qui va me durer dix ans ». Je n’ai pas dit lequel, mais il y en a déjà eu trois.", "Une paire de baskets en solde.", "Le ressemelage de mes boots et la remise en état d’un vélo d’occasion.", "Des chaussures de running à plaque carbone. 18 secondes gagnées au kilomètre, ma montre me le confirme."]}]}, {"id": "IV", "title": "🌍 VACANCES & LOISIRS", "questions": [{"qid": "Q10", "title": "La préparation des vacances", "stem": ["Vous partez une semaine à l'étranger. Comment préparez-vous le voyage ?"], "options": ["Les amis m’ont donné des bonnes adresses de leur dernier voyage sur place que je complémente avec le **Routard** et des blogs. Je réserve ce qui mérite de l'être et je laisse le reste ouvert. Je préfère trois très bonnes expériences en y mettant le prix à quinze trucs moyens.", "Je commence par lire. Un ou deux guides sur le pays, quelques articles, éventuellement un roman qui s'y déroule. J'aime bien arriver avec quelques clés de lecture plutôt qu'avec une liste de quinze spots à cocher.", "Vol sur **SkyScanner**, hôtel sur **Booking**, deux-trois trucs à gérer pour la location de la voiture et c’est bon. Je ne vais pas passer trois semaines à faire un tableau **Excel** pour savoir où je vais boire mon café mardi matin. On verra sur **Google** quand on y sera.", "Je regarde d'abord comment y aller sans prendre l'avion si c'est raisonnable, puis je cherche des hébergements de particulier à particulier et des endroits qui sortent des grands sentiers touristiques. J'essaie de ne pas construire un voyage entièrement autour de ma consommation.", "Je fais une vraie sélection grâce à l’IA avant de partir : hôtel, restos, coffee shops, spots de surf, plages, bars à cocktails, tout y passe. Je regarde **Instagram** et **Google Maps** et je mets tout dans **Maps**(ter). Une fois sur place, je peux improviser, mais j'aime savoir où sont les bonnes options."]}, {"qid": "Q11", "title": "La semaine parfaite", "stem": ["Vous avez une semaine de vacances, sans contrainte particulière. Vous choisissez :"], "options": ["**Tenerife** : Transat-piscine et personne ne me demande rien pendant sept jours. Je suis venu pour passer la semaine un mojito ou un rosé à la main. Si on rencontre des anglais supporters de **Liverpool** ou des espagnoles en EVJF, ça sera l’occasion de rigoler et de faire de bons souvenirs. Le matin vous me trouverez du côté du buffet de petit-déj de l’hôtel.", "**Vienne** : **Opéra**, musée **Klimt**, architecture et palais à explorer. Je veux tout savoir de la **Sécession** viennoise et être incollable sur la ville.", "La déconnexion totale. Une maison de campagne dans le **Perche** ou à **Cabourg**, quelques bouquins et jeux de société devant le feu de cheminée, du bon vin et des copains, et aucun programme.", "La semaine à **Dakhla** : kite le matin, plongée l’après-midi et sûrement un petit DJ Set avec les potes le soir après dîner. L'idée, c'est de déconnecter sans pour autant passer une semaine à ne rien faire.", "Un road trip en **Albanie** avec des étapes choisies au fur et à mesure, un petit resto trouvé au hasard et du camping sauvage. J'aime bien avoir une vague idée du voyage, mais pas savoir exactement où je dormirai dans trois jours.."]}, {"qid": "Q12", "title": "Le samedi après-midi", "stem": ["Vous n'avez rien de prévu samedi après-midi. Vous faites quoi ?"], "options": ["Je fais chauffer la **PS5**, je regarde un film ou le replay d’un match avant de commander un truc à manger le soir. Je passe l'après-midi chez moi sans culpabiliser.", "Si je reste enfermée tout le samedi, je vais devenir dingue. Je propose une balade à vélo, un goûter dans un tiers-lieu ou un atelier pour bricoler quelque chose. Il faut absolument que je sorte, que je bouge et que je fasse un truc de mes mains.", "Je vais sûrement prendre un bouquin et passer une partie de l’après-midi à lire ou à refaire le monde allongé dans un parc avec un(e) ami(e) ou sur les **quais de Seine**.", "Probablement faire une petite séance de Padel avant de retrouver des potes pour un café ou un verre.", "Je vais à l’inauguration d’un nouveau coffee-shop qui organise un DJ set. L'occasion de siroter un Iced Matcha Latte et de jeter un petit coup d'oeil au merchandising."]}]}, {"id": "V", "title": "💸 L’ARGENT ET LA GENTRIFICATION", "questions": [{"qid": "Q13", "title": "Surprise au bar", "stem": ["Vous tombez dans un bar à Paris et vous regardez la carte : le verre de vin est à 11 €. Vous faites quoi ?"], "options": ["11 balles pour un verre et aucune happy hour ? Sacrée entuberie. Je savais qu’on aurait dû aller à **Châtelet**…allez viens, on se casse.", "Je n’y prête pas vraiment attention. Si c’est une cuvée un peu confidentielle et que le vin nat’ a du caractère, alors je ne vois pas de problème. La qualité ça a un prix.", "11 €, ça commence à être franchement cher pour un verre. Mais j’essaie quand même de comprendre ce qu’il y a derrière : histoire du domaine, rémunération du producteur, marge du bar, loyer…Je préfère ça à “c’est une arnaque” ou “c’est le prix de Paris”.", "Bon…c'est Paris. Le bar est sympa et je passe une bonne soirée, pourquoi se mettre des contraintes comme ça ?", "J'y reste mais je n'y retournerai plus jamais…je dis depuis longtemps que les aides de la PAC devraient aller aux jeunes éleveurs laitiers plutôt qu’aux viticulteurs qui se goinfrent et favorisent la construction de prix pareils."]}, {"qid": "Q14", "title": "Level up salarial", "stem": ["Vous touchez soudainement une prime à 5 chiffres au boulot. Que prévoyez-vous de consommer ou dans quoi investiriez-vous ?"], "options": ["Je m’en vais immédiatement piller **Décathlon** et upgrader mon lifestyle : vélo électrique, matos de sport, quelques très bons restos et des week-ends à Ré ou au **Touquet**. Et je mets le reste sur des ETF et un peu de crypto. L’idée, c’est quand même que ma prime travaille pour moi.", "Je vais enfin pouvoir me monter le PC gamer que je veux, avec une vraie carte graphique, et m'offrir de grosses vacances à **Barcelone** avec les potes. Franchement, ça fait longtemps que j’attends une occasion comme ça.", "Je préférerais passer à quatre jours. Avoir mon mercredi pour aller au marché, lire, voir des amis ou simplement ne rien faire me paraît plus intéressant que de travailler plus pour pouvoir consommer plus des trucs dont je n’ai pas besoin.", "Je pense que j'améliorerais surtout certaines choses : de nouveaux livres, davantage de sorties culturelles et des voyages…mais je ne changerais pas radicalement de mode de vie.", "D'abord je me fais plaisir avec un abonnement à un Spa Bio, quelques jours sur la côte amalfitaine et de nouvelles fringues **Sézane** ou **Maison Kitsuné** que je garderai longtemps…Après je diversifie : un peu d’actions, de l’assurance-vie, et surtout j’épargne pour pouvoir acheter un bel appartement à Paris"]}, {"qid": "Q15", "title": "« Le quartier devient sympa »", "stem": ["Vous habitez depuis plusieurs années dans un quartier populaire de l'Est parisien. En quelques années, les anciens commerces disparaissent et arrivent des restaurants, galeries, caves à vin, coffee shops et boutiques indépendantes. Les loyers commencent à grimper. Qu'est-ce qui vous frappe le plus ?"], "options": ["Franchement, c’est plutôt une bonne évolution. S'il y a maintenant un café sympa ou un coworking pour bosser, une salle de sport et un Monop' ouvert jusqu'à 23h… forcément ça augmente la qualité de vie", "Ce qui me dérange, c'est qu'on appelle ça “améliorer le quartier” alors que les gens qui y vivaient depuis vingt ans n'ont bientôt plus les moyens d'y rester.", "C'est intéressant parce qu'on assiste à un changement de population autant qu'à un changement de commerces. Le décor change, mais surtout les usages sociaux du quartier.", "Je suis dégouté, ils ont fermé mon kebab préféré pour le remplacer par un coffee-shop. Avant, je pouvais manger pour huit euros, maintenant le moindre sandwich est à douze balles. Et évidemment, tout le monde trouve ça génial parce qu’il y a du matcha", "Le quartier est vraiment devenu sympa. Maintenant c’est mon petit **Batignolles** à moi. Je peux enfin sortir sans avoir à prendre le métro et c'est surtout plus safe la nuit."]}]}, {"id": "VI", "title": "💻 Rapport à la technologie, au numérique et au travail", "questions": [{"qid": "Q16", "title": "Les réseaux sociaux", "stem": ["Quelle place les réseaux sociaux occupent-ils dans votre quotidien ?"], "options": ["**Instagram**, **TikTok**, quelques groupes **Snap** et des comptes X… Je regarde ce qui me fait marrer et je passe à autre chose. Je ne vais pas faire de détox digitale parce que j'ai regardé des vidéos pendant une heure.", "X, surtout. Je suis pas mal de journalistes, de chercheurs et des critiques… Ça me permet de suivre les débats, de découvrir des articles ou des livres et parfois de tomber sur des discussions assez stimulantes. Bon, je peux aussi y passer une heure à lire des gens qui s’engueulent sur un sujet dont je ne connaissais même pas l’existence avant.", "**LinkedIn**, évidemment. J’y suis plus actif que sur X ou **Instagram** (même si je découvre beaucoup d'adresses de restau comme ça). Je regarde les recrutements, les boîtes qui émergent… et je like quand un pote annonce qu’il devient Head of Something, ça mange pas de pain et on sait jamais.", "**Instagram**, surtout. Mais je trie énormément. Je préfère suivre quelques photographes, galeries, restaurants ou personnes dont j'aime vraiment l'univers plutôt que 800 comptes généralistes.", "J'y suis surtout pour suivre des artistes, des collectifs, des médias indépendants et des assos…Mais je me questionne régulièrement sur le fait de nourrir moi-même ces plateformes."]}, {"qid": "Q17", "title": "Le déjeuner au travail", "stem": ["Il est 12 h 30 un mardi, vous avez 45 minutes devant vous. Que se passe-t-il ?"], "options": ["Gamelle maison, avec deux collègues qui ont aussi leur Tupperware. On refait le monde, l’organisation du travail et parfois la grève.", "Sandwich du boulanger d’en face, mangé devant l’écran ou avec les collègues. J’ai déjà assez de réunions pour ne pas faire de mon déjeuner un moment de vie.", "Mon petit bistrot à deux rues : ardoise du jour, et le patron sait déjà que je prends le blanc au verre. Je ne mange jamais devant l’ordinateur, j’ai des principes.", "Je mange vite pour garder vingt minutes à l’article du **Monde** ou au podcast que je me promets d’écouter depuis mars. Le déjeuner, c’est surtout du temps de lecture.", "Un bowl commandé en deux clics à 12 h 10, déj de travail « juste pour faire le point ». Un déj, c’est un call avec des couverts."]}, {"qid": "Q18", "title": "Le nouveau poste", "stem": ["On vous propose un nouveau poste. Qu’est-ce qui vous fait dire oui ?"], "options": ["De l’autonomie, un bureau avec de la lumière naturelle, et une entreprise dont je peux parler au dîner sans que ça sonne comme un aveu.", "Hypercroissance, équipe de moins de 35 ans, télétravail flexible, BSPCE. Et le sens, bien sûr : on construit quelque chose, et si possible on le revend.", "Que ce soit intéressant. Je peux gagner moins, mais pas m’ennuyer. Et que personne ne dise « KPI » avant onze heures.", "Que le projet serve à quelque chose, avec une raison d’être dans les statuts. Je veux pouvoir en parler à ma mère sans changer de sujet.", "Le salaire, les horaires, la distance du bureau. Le « sens », je le chercherai le week-end."]}]}, {"id": "VII", "title": "🧘 Rapport au corps, au bien-être et à la santé", "questions": [{"qid": "Q19", "title": "Sport & entretien du corps", "stem": ["Quelle place le sport occupe-t-il dans votre semaine ?"], "options": ["J'en fais quand j'en ai envie. Un foot avec les potes, un passage à la salle, je mange un peu moins de conneries et c'est reparti. Je ne vais pas mettre “séance de muscu” dans mon agenda.", "Je fais du Padel, du yoga en studio et parfois du **Pilates** Reformer avec un coach. Tant qu'à faire quelque chose, autant apprendre correctement et éviter de faire n'importe quoi plutôt que passer ma vie sur une machine à la salle.", "Ça dépend mais je fais généralement trois-quatre séances par semaine : escalade ou boxe le midi au boulot, running de décrassage ou Padel le dimanche...et parfois un **Five** avec les gars. Je ne pars jamais sans ma **Garmin** pour challenger mes temps...même si elle me rappelle régulièrement que je ne dors pas assez.", "J'essaie de faire du sport régulièrement, surtout parce que je sais que c'est bon pour la santé. Mais je n'ai jamais compris l'idée de faire de son corps un deuxième métier.", "Je fais surtout du vélo et beaucoup de marche ainsi qu'un petit jogging de temps en temps le dimanche. Pour moi, mon corps n'a pas besoin d'être sculpté comme un produit **Instagram**, même si je me plains souvent qu'il ne le soit pas."]}, {"qid": "Q20", "title": "Soins & beauté", "stem": ["À quoi ressemble votre routine de soins et de beauté ?"], "options": ["Gel douche, shampoing, déo, coiffeur de temps en temps. Généralement ce que je trouve chez **Nivea**, **Sanex** ou **L'Oréal Men** et ça me va très bien. Si mon shampoing fait le boulot c'est parfait.", "J'essaie d'avoir peu de produits, avec des compositions correctes (merci **Yuka** !), et si possible des marques éco-responsables. Je vais plutôt regarder du côté de **Comme Avant**, **Lamazuna**, **Avril** ou **Pachamamaï**, et j'essaie d'éviter les emballages inutiles en privilégiant les rechargeables. Je n'ai pas envie d'avoir une salle de bain remplie de plastique juste pour suivre les dernières tendances beauté.", "Je suis assez minimaliste là-dessus. Un bon savon de **Marseille**, un shampooing **L'Oréal**, une crème hydratante et c'est à peu près tout. Je prends volontiers **La Roche-Posay** ou **Avène** si j'en ai besoin, mais je ne suis pas du tout les tendances beauté. J'ai déjà suffisamment de choses à faire sans passer mon temps à comparer des sérums.", "J'ai une vraie routine mais ça reste quelque chose de simple : nettoyant visage, huile pour la barbe, crème hydratante, SPF quand j’y pense…plutôt **Horace**, **Aesop** ou **Typology**. Je vais régulièrement m'entretenir chez le coiffeur ou le barbier et je peux facilement tester une nouvelle marque si elle est poussée par des influenceurs. J'aime avoir l'impression d'être bien coiffé et entretenu sans que ça devienne non plus une obsession.", "Je préfère trois excellents produits à quinze produits à la mode : **Augustinus Bader**, **Tata Harper** ou **Susanne Kaufmann**, un parfum **Frédéric Malle**, **Diptyque** ou **Le Labo**, et j'ai un très bon coiffeur que je garde depuis des années. Je préfère largement acheter peu, mais vraiment bien."]}]}, {"id": "VIII", "title": "🗣️ Rapport au langage & aux codes sociaux", "questions": [{"qid": "Q21", "title": "La manière de parler", "stem": ["Comment décririez-vous votre manière de parler au quotidien ?"], "options": ["J’essaie quand même de faire attention. Je privilégie les formulations inclusives et j’évite les termes qui peuvent être stigmatisants ou reproduire, même involontairement, certains rapports de domination", "Ça dépend beaucoup des gens avec qui je suis. J’ai un vocabulaire assez précis et j’utilise parfois des références ou des mots un peu spécifiques sans forcément m’en rendre compte. On me dit de temps en temps que je parle comme un bouquin. Et oui, il m’arrive d’avoir un petit jugement intérieur quand quelqu’un écrit “autant pour moi” au lieu de “au temps pour moi”. Je sais que ce n’est pas très grave. Enfin…", "Au boulot, j’utilise le jargon parce que tout le monde le fait. Mais dans la vie, je parle normalement. Si quelqu’un commence à me reprendre sur la façon dont je dis “province”, “banlieue” ou je ne sais quoi, j’ai surtout envie de lui dire de se détendre. Et si je commence à parler de “mindset”, de “synergie” et de “quick wins” avec mes potes, ils vont se foutre de ma gueule.", "Des amis de **Province** me disent parfois que j’ai un accent parisien, alors que je n’ai évidemment aucun accent. Je peux dire assez naturellement “la **Province**”, “monter à Paris” ou “dans le quartier” mais comment qualifier tout ça autrement ?", "Je parle beaucoup anglais au boulot, donc forcément, ça déborde un peu. Je peux très naturellement dire “on se fait un call”, “je te fais un follow-up” ou “c’est assez challengeant”. Mais bon, à Paris, tout le monde parle comme ça, non ?"]}, {"qid": "Q22", "title": "Les codes sociaux en soirée", "stem": ["Quand vous êtes invité chez quelqu'un que vous connaissez peu, que faites-vous généralement ?"], "options": ["Je n'arrive jamais les mains vides. Une bonne bouteille de vin de caviste, des fleurs ou quelque chose de choisi avec un minimum d'attention pour la personne qui me reçoit.", "J'arrive avec un pack de bières ou un truc à manger, je dis bonjour rapidement à tout le monde et je profite de la soirée. On est pas là non plus pour présenter ses lettres de créance pendant 20 minutes.", "J'apporte généralement une bouteille de vin pas trop chère ou un hoummous à partager. J'essaie surtout de m'adapter à l'ambiance de la personne qui reçoit. Je trouve assez agréable quand quelqu'un prend vraiment le temps de recevoir ses invités.", "Je demande ce que je peux apporter. Souvent une bonne bouteille, un dessert ou un nouvel création qu’un client m’a offert au boulot. De manière générale les gens me demandent souvent où j'ai trouvé tel ou tel truc.", "J'essaie d'apporter quelque chose, souvent un petit rosé bio, des chips aux légumes, mais rarement les deux…après l'idée est surtout d'éviter d'arriver les mains vides."]}, {"qid": "Q23", "title": "Prendre un verre à Paris", "stem": ["Quand vous avez rendez-vous avec quelqu'un à Paris, comment choisissez-vous le lieu où vous retrouver ?"], "options": ["Je propose direct un spot dans les 9e, 10e ou 11e : **South Pi**, **Château d’Eau**, **Canal**, **Répu**… Il y a toujours un bar à vin ou une micro-brasserie pas loin. Surtout, je vais éviter de faire descendre tout le monde jusqu’à **Saint-Ger** pour boire un verre. Je checke **Citymapper**, je réserve si besoin et c’est réglé.", "Ça dépend beaucoup de qui je retrouve. Si on est plutôt rive gauche, je vais spontanément penser à **Saint-Germain**, **Odéon** ou autour du **Bon Marché** — un Pisco Sour en terrasse, ça fait toujours son effet ; rive droite, plutôt le **Haut-Marais** ou le 9e. Je trouve ça assez naturel de choisir un endroit qui correspond un peu au quartier de chacun.", "Je regarde où chacun habite et j'essaie de trouver un endroit à peu près au milieu, mais pas question de se retrouver dans un bar à cocktails hors de prix du 8e. Je vais plutôt proposer un café associatif à **Belleville** ou un lieu autogéré vers la **Chapelle** pour boire une petite IPA locale.", "Je propose un petit bistro de quartier avec une carte des vins à la ficelle et des planches à partager...bref un truc à la bonne franquette quoi. Pour un mood rive gauche, ce sera 5, 6 ou 13e, si c'est rive droite, plutôt les 10, 11 ou 18e.", "**Châtelet** ou **République** c'est central et on trouve toujours un endroit avec des pintes de blonde à 3€ en happy hour jusqu'à 2 heures du mat, comme ça on en parle plus."]}, {"qid": "Q24", "title": "La fin de soirée", "stem": ["Il est 1 h du matin, la soirée touche à sa fin. Comment finit-elle ?"], "options": ["Kebab, **Uber**, dodo, dans cet ordre.", "Dernier verre dans un bar à l’ambiance feutrée. Je rentre en taxi en disant que Paris est plus belle la nuit.", "Dernier verre dans un bar d’habitués où la discussion a glissé vers la gentrification du quartier où nous sommes. Retour à pied, en finissant mon argument dans ma tête.", "Je pars à minuit : ma montre m’a dit de dormir et j’ai un 10 km le lendemain. Je me dis que j’ai « bien géré ma soirée ».", "Retour à vélo ou à pied, jamais en **Uber** par principe, même sous la pluie. Je ramasse un gobelet sur le trottoir sans qu’on me regarde faire."]}]}, {"id": "IX", "title": "👶 L’éducation des enfants et le rapport aux autres", "questions": [{"qid": "Q25", "title": "L’éducation des enfants", "stem": ["Quel type d'école vous semblerait idéal pour votre enfant ?"], "options": ["Je regarderais surtout le projet éducatif de l'établissement, son niveau et son environnement. Une école avec de bonnes langues, de petites classes, plein d’options et une vraie ouverture culturelle…mais vu le niveau du public on va certainement mettre **Ambre** dans le privé catho…", "De préférence une bonne école publique, clairement. J'aurais beaucoup de mal avec l'idée de mettre mon enfant dans une école privée, à l'écart des autres milieux sociaux. J'aimerais plutôt qu'il grandisse dans un environnement assez mixte quitte à l’inscrire en école Montessori.", "Une école publique seulement si le niveau est satisfaisant. Si ce n'est pas le cas, je regarderai le privé. Je veux surtout qu'il ait un bon niveau, qu'il soit bien encadré et qu'il ne passe pas son temps dans une classe où personne ne veut travailler.", "Évidemment une bonne école publique aurait ma préférence, surtout si elle est stimulante intellectuellement. Mais je ne suis pas dogmatique, si le contexte local ne convient pas, j'étudierais d'autres possibilités. Après je préférerais quand même un établissement avec des professeurs agrégés…", "Je regarderais principalement le niveau d'ensemble des meilleurs élèves, les langues et l'ouverture internationale. Une bonne école bilingue pourrait clairement être intéressante. Si **Gaspard** peut partir quelques mois à l'étranger, et avoir toutes les cartes en main pour la suite, c'est un vrai plus."]}, {"qid": "Q26", "title": "Le square & les autres parents", "stem": ["Vous êtes au square avec votre enfant un mercredi après-midi. Comment se passent généralement vos interactions avec les autres parents ?"], "options": ["Je surveille surtout mon fils, **Lucas**, pour qu'il ne mette pas du sable dans les yeux d'un autre gamin. Je discute si quelqu'un vient me parler, mais je ne vais pas sympathiser avec tous les parents du square. Au bout de vingt minutes, si **Lucas** veut rentrer, on rentre.", "Avec **Alma**, on finit assez facilement par discuter avec les autres parents. Il y a souvent une espèce de petit réseau qui se crée dans le quartier. On échange des idées de sorties, des adresses, parfois des vêtements ou des jouets qu'on ne veut plus. Et puis on finit forcément par parler de l'école, de la cantine, de la place des écrans… Je trouve ça plutôt chouette quand ça devient un vrai collectif plutôt qu'une simple juxtaposition de parents.", "Je connais assez vite les parents des enfants avec qui **Louise** joue régulièrement. On se retrouve parfois au même square, au marché ou à la sortie de l'école, donc forcément les liens se font. J'aime bien savoir qui sont les familles, ce que font les parents, où elles vivent…Sans indiscrétion, mais ça permet de créer un cercle de confiance autour des enfants.", "Avec **Oscar**, je sympathise assez facilement avec les autres parents, surtout s'ils ont à peu près le même rythme de vie. On échange vite nos bons plans : activités le week-end, cours de natation, baby-sitters, restos kids-friendly… Et si le courant passe bien, on peut finir par créer un groupe **WhatsApp** pour organiser un apéro ou une sortie avec les enfants.", "Je parle assez naturellement avec les autres parents, surtout quand les enfants commencent à jouer ensemble. On échange deux ou trois mots, parfois sur l'école ou sur l'actualité politique de la ville, mais je ne cherche pas spécialement à créer un réseau. Avec **Simon**, j'aime surtout le fait qu'il puisse jouer avec des enfants de familles très différentes."]}, {"qid": "Q27", "title": "Quand ton enfant dépasse les limites", "stem": ["Votre enfant, disons 4 ou 5 ans, fait une grosse bêtise : il refuse de partir, hurle dans la rue et finit par jeter un jouet par terre. Comment réagissez-vous ?"], "options": ["Je me mets à sa hauteur et je lui explique une fois que ça suffit. S'il continue, je lui dis clairement qu'on rentre à la maison et que le jouet est confisqué. Je ne vais pas négocier pendant vingt minutes. À cet âge-là, il faut quand même comprendre qu'il y a des règles et qu'on ne peut pas tout obtenir en criant.", "J'essaie d'abord de comprendre ce qui se passe. À quatre ans, il n'a pas forcément les moyens de gérer sa frustration comme un adulte. Je lui explique calmement que je comprends qu'il soit en colère, mais que ça ne lui permet pas de jeter son jouet ou de crier sur les autres. Je préfère qu'il comprenne progressivement pourquoi certaines choses ne sont pas acceptables plutôt que de simplement lui imposer une sanction.", "Je ne vais certainement pas lui hurler dessus parce qu’il est lui-même en pleine crise. Je m’accroupis, je l’aide à mettre des mots sur ce qui se passe : “Tu es très en colère parce qu’on doit partir, je comprends. Mais tu ne peux pas jeter tes affaires.” Une fois calmé, on en reparle. J’essaie vraiment de ne pas reproduire cette logique où l’adulte impose son autorité juste parce qu’il est l’adulte. Pour moi, apprendre à gérer ses émotions et à respecter les autres, c’est plus important que d’obtenir une obéissance immédiate.", "Pas de scène devant tout le monde, mais je ne laisse rien passer une fois à la maison. Je reste très calme : “Tu peux être contrarié, mais tu ne peux pas te comporter comme ça.” Puis on assume : on quitte l’endroit, le jouet est rangé. Je préfère une autorité discrète mais constante aux cris ou aux menaces.", "J’essaie la négo pour désamorcer plutôt que le bras de fer : deux options, soit il se calme et on continue, soit on rentre. Je ne lui hurle pas dessus, mais je ne veux pas qu’il apprenne qu’une crise permet d’obtenir ce qu’il veut. L’idée, c’est qu’il sache se tenir sans qu’on ait à intervenir à chaque fois."]}]}, {"id": "X", "title": "📚 Rapport à la culture, aux médias, à l'information & à la politique", "questions": [{"qid": "Q28", "title": "L’information du quotidien", "stem": ["Comment vous informez-vous au quotidien ?"], "options": ["Je m’informe surtout sur mon téléphone en lisant les notifications de **BFM** ou **Le Parisien** que je reçois, je suis aussi quelques comptes sur **Youtube**, **Instagram** et X. Si un truc important se passe, je vais forcément finir par le voir passer.", "Je suis pas mal de médias indépendants (**Reporterre**, **Mediapart** ou **Fracas**) et de comptes sur **Instagram**. Je regarde aussi ce que publient les comptes d’asso’ et les syndicats. J'essaie quand même de croiser les sources parce que je me méfie beaucoup des médias détenus par de grands groupes. Avant j’étais plutôt **France Inter** et **Brut** !…mais depuis l’affaire **Guillaume Meurice**, mon cœur penche pour **Nova**.", "Je n’ai pas la TV alors je lis généralement **Le Monde** et le **Canard Enchaîné** le mercredi (parfois en achetant le journal au kiosque). Je suis assidûment la Matinale de **France Inter** et les podcasts radio, notamment **France Culture**. Je peux passer assez facilement d'un article d'actualité à une émission **Arte** en replay sur l'histoire, la philosophie ou les sciences sociales. J'aime bien comprendre le contexte plutôt que simplement savoir ce qui vient de se passer.", "Je regarde beaucoup les infos passer sur mon téléphone, notamment via **Les Échos**, **Le Figaro**, **LinkedIn** ou X à la marge. Je suis globalement très informé (merci les abonnements au boulot !) et j’aime bien connaître les grandes tendances, surtout sur l'économie, la tech, les entreprises et ce qui se passe à l'international. Sinon, j’ai souvent des infos d’insiders via mes potes de promo de **Centrale** et d’**HEC**.", "Si je suis de gauche je lis **Le Monde**, de droite **Le Figaro** ou les Échos, mais je ne rate pas une miette des actus de **France Culture**. Je regarde aussi beaucoup de documentaires sur les chaînes **France TV** ou **Arte**. Je préfère généralement quelques sources que je connais bien plutôt que de suivre toute l'actualité en continu."]}, {"qid": "Q29", "title": "Une soirée culturelle à Paris", "stem": ["Un ami vous propose de sortir un soir à Paris. Vous avez envie de faire quelque chose de culturel, mais rien n'est prévu. Qu'est-ce qui vous donne le plus envie ?"], "options": ["J'aime bien sortir, donc forcément je vais voir des expos (par exemple **Matisse** au **Grand Palais**), des concerts, des films… mais je découvre surtout les choses par mes amis et **Instagram**. Je préfère les trucs qui me donnent envie sur le moment plutôt que de me faire un programme culturel trois mois à l'avance.", "La culture fait assez naturellement partie de ma vie. J'aime aller dans les galeries du 6e, les expos de la **Fondation Louis Vuitton**, les ventes chez **Drouot** et les festivals du cinéma, voir une pièce ou découvrir un artiste. Je fais attention à ce que je vais voir : je préfère une petite galerie intéressante ou une exposition bien choisie à une grosse exposition simplement parce qu'elle est à la mode.", "J'aime bien la culture, mais je ne vais pas prétendre que je passe mes week-ends dans les musées. Un bon film au **Grand Rex**, un concert au **Stade de France** ou le **Louvre** de temps en temps, pourquoi pas. Mais si je dois choisir entre une expo au fin fond du 19e et une bonne soirée avec mes potes, le choix est vite fait.", "J'aime surtout sortir dans des lieux indépendants : une projection-débat dans un cinéma d’arts et d’essais, une séance de dédicace dans une petite librairie, une salle de concert du 20e, une expo collective ou un festival à taille humaine…J'essaie d'éviter cette logique où la culture devient juste une consommation de plus et où tout le monde va faire une story **Instagram**. J'aime beaucoup découvrir des artistes ou des lieux par le bouche-à-oreille.", "C'est assez central dans ma vie. Je vais beaucoup au cinéma en évitant l’**UGC des Halles**, dans les librairies, aux expositions, parfois à des conférences ou des rencontres. Je peux très bien aller voir un film à la **Cinémathèque** un mardi soir et passer le lendemain deux heures à une expo photo du Musée du **Jeu de Paume**. J'aime surtout apprendre des choses et découvrir des œuvres auxquelles je n'aurais pas forcément pensé."]}, {"qid": "Q30", "title": "La politique quand on vit à Paris", "stem": ["Quand vous pensez à la politique parisienne, quels sujets vous paraissent vraiment importants ?"], "options": ["Ce qui m’intéresse, c’est la manière dont on fabrique la ville : logement, urbanisme, transports, école, place de la voiture. Je trouve assez intéressant de voir comment des choix qui paraissent très techniques transforment en réalité la vie quotidienne et la sociologie des quartiers : à Paris, une piste cyclable ou une nouvelle ligne de métro pèsent plus lourd qu’on ne le croit.", "Franchement, je regarde surtout si la ville fonctionne. Les transports, la propreté, la sécurité, les travaux, les impôts et le prix des logements, c'est quand même plus concret que de savoir si telle rue doit devenir une promenade végétalisée. Je veux bien qu'on améliore Paris, mais parfois j'ai l'impression qu'on complique des choses qui marchaient très bien avant. Et quand je vois certaines rues, je me dis surtout qu'on pourrait déjà commencer par les entretenir correctement.", "Ce qui m'importe, c'est surtout que Paris reste une ville attractive, pratique et agréable à vivre. Je suis plutôt pour le vélo, les transports propres, les espaces verts et tout ce qui améliore la qualité de vie, mais je n'aime pas trop les politiques qui consistent à rendre certains usages impossibles plutôt qu'à proposer de vraies alternatives. Si on veut réduire la voiture, il faut que les transports fonctionnent vraiment. Si on veut faire du vélo, il faut que ce soit pratique et sécurisé. Et j'ai aussi envie que Paris reste une ville où les restaurants, les commerces, les entrepreneurs et les gens qui travaillent peuvent s'installer sans avoir l'impression que tout devient plus compliqué.", "La question centrale, c’est quelle ville on veut construire et pour qui. Est-ce qu’on continue à avoir une ville où les logements deviennent inaccessibles, où les habitants les plus précaires sont repoussés toujours plus loin, où l’espace public est principalement pensé pour la voiture et où les canicules deviennent invivables ? Je trouve logique de réduire la place de la voiture, de végétaliser, de développer le vélo, de protéger les logements abordables et de repenser les quartiers autour des habitants plutôt que de la rentabilité.", "Je suis très attaché à la qualité de la ville et à son identité. Le patrimoine, l’architecture, les commerces, les écoles, les espaces verts et l’évolution des quartiers m’intéressent beaucoup. Je comprends qu’une ville évolue, mais je trouve dommage qu’on uniformise certains quartiers au nom d’une idée très abstraite de la modernité. Oui à un Paris plus agréable et plus végétal, mais j’aimerais qu’on conserve aussi son patrimoine, ses belles perspectives, ses commerces et une certaine élégance de l’espace public."]}]}, {"id": "BONUS", "title": "BONUS", "questions": [{"qid": "Q31", "title": "Le dîner à la Maison", "stem": ["Vous recevez des amis à dîner. Qu'est-ce qu'il y a sur la table ?"], "options": ["Je fais simple : poulet aux champignons, pâtes et glaces en dessert. Je prends des bières et deux bouteilles de rouge au supermarché. Je mets tout sur la table et les gens se servent. On est là pour se marrer.", "Je fais un grand plat de légumes rôtis, avec courges, pois chiches, herbes fraîches et une sauce au tahini. J’agrémente avec un bon pain au levain, un fromage de chèvre et je fais un dessert maison. J’allume deux-trois bougies et je mets une playlist tranquille", "Je fais quelque chose d’assez simple mais vraiment bon : un poisson rôti entier, fenouil et agrumes, avec une petite salade d’herbes et des pommes de terre grenaille. Je prends un très bon blanc, je sors mes assiettes en céramique et je mets la table sans trop la dresser. Chez moi, c’est lumière tamisée, quelques bougies, pas de grande playlist — on parle, on débat.", "Je fais un dîner “maison” : burrata crémeuse et tomates, focaccia, puis une belle côte de veau avec des légumes grillés et des frites maison. Pour finir : tiramisu maison. Je prends un rouge sympa chez un caviste, je mets tout dans de grands plats. L’appart est rangé mais pas nickel, lumière chaude, bougies, quelques bouteilles déjà ouvertes. Le but, c’est que ça fasse vraiment bonne soirée, pas dîner chez les parents.", "Nous partirons sur un filet de bœuf maturé (conseil de mon boucher !), jus au vin rouge, légumes de saison travaillés : j’ai pris un cours avec un chef exécutif, autant en profiter. Service d’un petit créateur des **Cyclades**, table en lin, bougies.Pour le dessert, je vais chez **Nina Métayer** : c’est précis, sans tomber dans le **Cyril Lignac**."]}, {"qid": "Q32", "title": "L'écologie du quotidien", "stem": ["Au quotidien, qu'est-ce que vous faites vraiment pour l'écologie ?"], "options": ["J’ai toujours un Tupperware en verre dans mon sac, on ne sait jamais : s’il reste quelque chose d’un dîner chez des potes, je repars avec. Bouteilles consignées au Fourgon, vrac dès que possible, coton-tiges abandonnés : des réflexes devenus automatiques. Et quand quelqu’un me dit qu’il ne peut rien faire pour l’écologie, je me demande surtout s’il a vraiment essayé.", "J’essaie surtout d’optimiser ma consommation : j’ai des ampoules LED connectées que je règle avec une appli et je regarde même ma conso d’électricité sur mon téléphone. Pour me déplacer, je privilégie tout ce qui est électrique. Côté bouffe, je suis quasiment à 100 % bio : je vais chez **Naturalia**…tout ça c’est quand même meilleur pour la santé.", "Au quotidien, j’essaie surtout de ne pas gaspiller : je prends une douche plutôt qu’un bain, je ne laisse pas le chauffage à fond, je garde mes restes, je fais attention à l’eau et j’évite d’acheter des trucs dont je n’ai pas vraiment besoin. Je prends le train quand c’est possible et je marche beaucoup à Paris. Ce n’est pas vraiment un sujet de conversation pour moi, j’ai juste l’impression que c’est du bon sens.", "Je m’informe beaucoup, je trie, je consomme moins mais mieux. Je le fais naturellement et je n’ai pas spécialement envie d’en faire une identité non plus. A mon avis je n’ai pas besoin d’expliquer pendant vingt minutes pourquoi mon mode de vie est éco-responsable", "Je trie mes bouteilles et mes cartons, déjà. Je fais quand même attention à l’écologie. Bon, après, je chauffe quand il fait froid et je ne vais pas commencer à regarder si mon avocat vient du Pérou ou d’à côté. Il faut pas déconner non plus, je ne peux pas sauver la planète tout seul."]}, {"qid": "Q33", "title": "L'animal de compagnie", "stem": ["Quel est votre animal de compagnie ?"], "options": ["J’ai un **Whippet**. Je voulais un chien élégant, calme et un peu rare. Il s’appelle **Oscar**, son panier est fait sur mesure et son collier vient d’un créateur parisien. Je trouve ça assez triste quand les accessoires pour chiens sont purement fonctionnels.", "J’ai adopté un petit bâtard via une association. Je voulais surtout éviter l’achat d’un animal de race alors qu’il y en a déjà tellement qui attendent un foyer.", "J’ai un **Corgi**. Balades, **AirTag**, croquettes **Orijen** et abonnement chez le toiletteur : c’est presque un deuxième projet à gérer.", "Un animal à Paris dans 40 m² ? Et puis j’ai déjà assez de contraintes sans rajouter des poils et des sorties trois fois par jour.", "J’ai un chat européen trouvé via une association. Il s’appelle **Hérodote**. Il a son petit caractère, évidemment, et je trouve ça beaucoup plus intéressant qu’un animal sélectionné pour correspondre à des critères esthétiques"]}]}]
+</script>
+
+<script type="application/json" id="personaMapData">
+{"Q01": ["anti-bobo", "bobo-intello", "bobo-engage", "bobo-techbro", "bobo-premium"], "Q02": ["bobo-techbro", "bobo-intello", "bobo-engage", "bobo-premium", "anti-bobo"], "Q03": ["bobo-engage", "anti-bobo", "bobo-premium", "bobo-techbro", "bobo-intello"], "Q04": ["bobo-techbro", "bobo-premium", "bobo-intello", "bobo-engage", "anti-bobo"], "Q05": ["bobo-premium", "bobo-techbro", "bobo-engage", "anti-bobo", "bobo-intello"], "Q06": ["anti-bobo", "bobo-intello", "bobo-engage", "bobo-techbro", "bobo-premium"], "Q07": ["anti-bobo", "bobo-techbro", "bobo-engage", "bobo-intello", "bobo-premium"], "Q08": ["bobo-techbro", "anti-bobo", "bobo-engage", "bobo-intello", "bobo-premium"], "Q09": ["bobo-intello", "bobo-premium", "anti-bobo", "bobo-engage", "bobo-techbro"], "Q10": ["bobo-premium", "bobo-intello", "anti-bobo", "bobo-engage", "bobo-techbro"], "Q11": ["anti-bobo", "bobo-intello", "bobo-premium", "bobo-techbro", "bobo-engage"], "Q12": ["anti-bobo", "bobo-engage", "bobo-intello", "bobo-techbro", "bobo-premium"], "Q13": ["anti-bobo", "bobo-premium", "bobo-intello", "bobo-techbro", "bobo-engage"], "Q14": ["bobo-techbro", "anti-bobo", "bobo-engage", "bobo-intello", "bobo-premium"], "Q15": ["bobo-techbro", "bobo-engage", "bobo-intello", "anti-bobo", "bobo-premium"], "Q16": ["anti-bobo", "bobo-intello", "bobo-techbro", "bobo-premium", "bobo-engage"], "Q17": ["bobo-engage", "anti-bobo", "bobo-premium", "bobo-intello", "bobo-techbro"], "Q18": ["bobo-premium", "bobo-techbro", "bobo-intello", "bobo-engage", "anti-bobo"], "Q19": ["anti-bobo", "bobo-premium", "bobo-techbro", "bobo-intello", "bobo-engage"], "Q20": ["anti-bobo", "bobo-engage", "bobo-intello", "bobo-techbro", "bobo-premium"], "Q21": ["bobo-engage", "bobo-intello", "anti-bobo", "bobo-premium", "bobo-techbro"], "Q22": ["bobo-premium", "anti-bobo", "bobo-intello", "bobo-techbro", "bobo-engage"], "Q23": ["bobo-techbro", "bobo-premium", "bobo-engage", "bobo-intello", "anti-bobo"], "Q24": ["anti-bobo", "bobo-premium", "bobo-intello", "bobo-techbro", "bobo-engage"], "Q25": ["bobo-premium", "bobo-engage", "anti-bobo", "bobo-intello", "bobo-techbro"], "Q26": ["anti-bobo", "bobo-engage", "bobo-premium", "bobo-techbro", "bobo-intello"], "Q27": ["anti-bobo", "bobo-intello", "bobo-engage", "bobo-premium", "bobo-techbro"], "Q28": ["anti-bobo", "bobo-engage", "bobo-intello", "bobo-techbro", "bobo-premium"], "Q29": ["bobo-techbro", "bobo-premium", "anti-bobo", "bobo-engage", "bobo-intello"], "Q30": ["bobo-intello", "anti-bobo", "bobo-techbro", "bobo-engage", "bobo-premium"], "Q31": ["anti-bobo", "bobo-engage", "bobo-intello", "bobo-techbro", "bobo-premium"], "Q32": ["bobo-engage", "bobo-techbro", "bobo-intello", "bobo-premium", "anti-bobo"], "Q33": ["bobo-premium", "bobo-engage", "bobo-techbro", "anti-bobo", "bobo-intello"]}
+</script>
+
+<script type="application/json" id="personaMetaData">
+{"bobo-engage": {"shortLabel": "Bobo Engagé", "color": "var(--c-engage)", "traits": ["Écologie", "Convictions", "Sobriété", "Collectifs"], "name": "LE BOBO ÉCOLO-MILITANT", "emoji": "🌱", "tagline": "« Je refuse de consommer comme si tout allait bien. »", "body": ["Vous n’êtes pas simplement écolo. Vous avez fait de vos convictions un mode d’emploi. Vous ne regardez plus vraiment les objets comme des objets. Vous voyez leur provenance, leur matière, les gens qui les ont fabriqués, leur transport, leur durée de vie et, éventuellement, la personne qui les a réparés.", "Vous avez peu d’argent, mais beaucoup de principes sur la manière dont il faudrait le dépenser. Ainsi, vous sortez de Biocoop avec vos fraises bio à 6,50 € lorsqu’un SDF vous demande une pièce. Vous lui expliquez que vous n’avez pas de monnaie, tout en sachant parfaitement que vous venez de payer deux fois le prix de vos fraises pour ne surtout pas participer à l’exploitation agricole. À côté de ça, vous chinez, réparez, récupérez et portez fièrement une veste qui a quinze ans, tout en regardant avec une légère condescendance celui qui vient de claquer 300 € chez Sandro. Au fond, vous n’êtes pas pauvre : vous êtes en décroissance.", "Vous aimez les cafés associatifs, les tiers-lieux et tous les endroits où l'on peut encore avoir l’impression que quelqu’un a monté le projet sans passer par PowerPoint. Vous avez probablement déjà participé à une manif, une vélorution ou une réunion de collectif où quelqu’un a prononcé le mot « systémique » au moins trois fois.", "Vous vous méfiez de l’algorithme. Vous dites que vous détestez Instagram, tout en suivant quarante-deux collectifs, trois médias indépendants et une association de défense d’un jardin partagé.", "Vous avez la conviction qu’on peut vivre autrement. Et vous aimeriez beaucoup que les autres essayent aussi."], "phrase": "« Ce n’est pas seulement une question individuelle, c’est aussi structurel. »", "ennemi": "« le cadre supérieur en SUV qui vous explique que s’il a réussi, c’est uniquement grâce à son travail. »", "introSec": "Il y a en vous un fond de conviction : vous regardez l’étiquette avant le prix.", "introRes": "Il vous est arrivé de regarder la provenance d’un avocat avec un léger soupir."}, "bobo-intello": {"shortLabel": "Bobo Intello", "color": "var(--c-intello)", "traits": ["Culture", "Lecture", "Analyse", "Débats"], "name": "LE BOBO INTELLO", "emoji": "🎓", "tagline": "« J'ai fait une prépa, mais je préfère qu'on ne parle pas de ma prépa. »", "body": ["Vous n’êtes pas nécessairement riche, mais vous avez lu le livre dont tout le monde parle. Et si vous ne l’avez pas lu, vous avez écouté le podcast de deux heures qui lui était consacré. Il y a d’ailleurs de fortes chances que vous ayez fréquenté la rue Saint-Guillaume (vous dites rarement « Sciences Po » quand vous êtes entre initiés).", "Vous aimez comprendre. Pourquoi ce quartier a changé ? Pourquoi cette rue est devenue si chère ? Pourquoi tout le monde semble désormais travailler dans un coffee shop ? Une promenade peut rapidement tourner au commentaire sur la gentrification, la bourgeoisie culturelle ou la manière dont Haussmann continue, d’une certaine façon, à structurer Paris. Vous connaissez Bourdieu, vous avez vaguement lu Foucault et vous utilisez parfois « reproduction sociale » dans une conversation qui n’en demandait pas tant.", "Votre bibliothèque déborde de romans français, d’essais, de vieilles éditions et d’ouvrages dont vous avez acheté trois exemplaires avant d’en terminer un seul. Chez vous, cela s’appelle un « cabinet de curiosités ». Vos amis parlent plutôt d’un gros problème de rangement.", "Votre Paris se résume à une succession de petites adresses : une petite librairie, une petite galerie, une petite expo, un petit café où « le patron est adorable », puis un petit resto dont vous avez « entendu beaucoup de bien ». Vous aimez les endroits « qui ont une vraie âme », les films « un peu exigeants », les bouquins « vraiment bien écrits » et les quartiers « encore relativement préservés ». Vous dites volontiers qu’une chose est « intéressante », « assez juste » ou « pas inintéressante », ce qui signifie généralement que vous avez déjà décidé qu’elle était excellente. Et lorsqu’on vous demande si vous avez passé une bonne soirée, vous répondez : « C’était assez pointu, mais jamais pédant. J’ai trouvé ça vraiment intéressant. »", "Votre snobisme est essentiellement culturel. Vous ne méprisez pas vraiment les gens : vous êtes simplement « légèrement surpris qu’ils ne connaissent pas ce qui est pourtant évident ». Et si quelqu’un vous accuse d’être snob, vous répondrez avec un sourire : « Non, je ne juge pas… je trouve juste ça intéressant, ce rapport qu’ont certaines personnes à la culture. »."], "phrase": "« T’as pas lu [insérer auteur du moment] ? Ah, je pensais que c’était quand même assez connu. »", "ennemi": "quelqu’un qui n’a pas au moins un M2 et qui commence quand même une phrase par « en fait, le problème c’est que… ».", "introSec": "Il y a chez vous quelqu’un qui a une bibliographie sur tout et qui attend la moindre occasion de la sortir.", "introRes": "Vous avez encore un Bourdieu quelque part. Pas ouvert depuis la licence, mais toujours prêt à servir."}, "bobo-premium": {"shortLabel": "Bobo Premium", "color": "var(--c-premium)", "traits": ["Goût", "Qualité", "Voyages", "Art de vivre"], "name": "LE BOURGEOIS-BOBO", "emoji": "🎨", "tagline": "« Je ne suis pas snob. J'ai simplement des goûts assez précis. »", "body": ["Vous avez atteint le stade ultime de la boboïtude : vous n'avez plus besoin de regarder le prix, mais vous continuez à regarder la qualité.", "Vous préférez une belle matière, une coupe impeccable, une maison parisienne, un créateur japonais ou une petite marque confidentielle découverte « complètement par hasard ». Vous achetez un manteau à 900 € en expliquant qu'il va vous durer dix ans. Vous dites ça depuis quatre manteaux. Votre consommation est très haut de gamme, mais éco-responsable, évidemment.", "Vous aimez voyager pour « vous ouvrir au monde ». Vous êtes déjà partie en Inde, où vous avez fait dix jours de yoga dans un ashram « absolument incroyable ». Vous en parlez encore régulièrement, généralement après avoir commandé un verre de vin nature à 14 €.", "Vous avez un vrai goût pour la culture. Vous allez aux expos, dans les galeries, aux conférences, aux spectacles. Vous aimez surtout pouvoir avoir un avis avant d’avoir complètement compris ce que vous venez de voir. « Ce qui m’intéresse, c’est vraiment la démarche de l’artiste. » Vous dites ça avec beaucoup d’assurance devant une installation composée de trois néons et d’une chaise cassée.", "Vous avez surtout horreur du mot « luxe ». Vous préférez dire « qualité », « savoir-faire », « expérience » ou « démarche ». Vous aimez les belles choses, mais surtout les belles choses que tout le monde ne possède pas encore.", "Vous aimez les endroits qui donnent l’impression d’avoir été découverts par vous-même, même si une amie vous les a envoyés sur WhatsApp et que le Guide du Fooding en parle depuis six mois. Vous pouvez arriver dans un café et dire, avec cet enthousiasme légèrement blasé : « J’ai découvert ça grâce à une amie qui travaille dans l’édition. ».", "Vous avez aussi une conscience écologique. Une vraie, à votre manière. Vous mangez bio, vous faites attention à ce que vous achetez, vous aimez les producteurs, les matières naturelles et les marques qui racontent leur histoire. Vous tenez beaucoup à l’idée de « consommer autrement ». Vous n’avez simplement jamais vraiment envisagé que « autrement » puisse vouloir dire moins. Vous préférez largement l’idée de consommer mieux. C’est plus agréable, et surtout beaucoup plus compatible avec votre niveau de vie.", "Votre snobisme est rarement frontal. Il prend plutôt cette forme délicieuse : « Non mais chacun fait ce qu’il veut… personnellement, je ne le ferais pas. ». En vérité vous n’êtes pas snob, vous avez simplement une sensibilité que tout le monde n’a pas encore eu la chance de développer."], "phrase": "« J’aime bien, mais c’est devenu un peu trop à la mode. »", "ennemi": "La Parisienne qui prononce « Bali » avec le même petit sourire que vous, et qui vous explique qu’elle vient de découvrir « un endroit absolument incroyable, mais encore très préservé ».", "introSec": "Vous dites « qualité » là où d’autres disent « prix ». Votre carte bancaire a compris la nuance.", "introRes": "Vous avez déjà regardé un manteau à 900 € en vous disant « investissement »."}, "bobo-techbro": {"shortLabel": "Bobo Tech-Bro", "color": "var(--c-techbro)", "traits": ["Tech", "Start-up", "Sport", "Optimisation"], "name": "LE BOBO START-UP / LIFESTYLE", "emoji": "💻", "tagline": "« J’ai la conscience tranquille »", "body": ["Vous avez réussi le tour de force de construire une vie où tout est à peu près compatible avec vos valeurs, sans que vos valeurs vous empêchent vraiment de profiter.", "Vous travaillez certainement en start-up, dans la tech, le conseil ou un truc dont le titre contient probablement « lead », « growth » ou « product ». Vous avez peut-être fait une grande école, peut-être pas. Mais vous avez suffisamment fait de soirées avec des HEC pour savoir que « faire du réseau » est une activité parfaitement légitime.", "Depuis les 9, 10, 11 ou 17e, vous vous déplacez à vélo électrique, avec votre sac à dos Rains sur le dos, même quand il ne pleut pas. Vous trouvez ça pratique, écologique et plutôt stylé. Et quand quelqu’un vous demande pourquoi vous avez acheté un vélo à 4 900 €, vous répondez que « franchement, quand on y pense, c'est quand même un super rapport qualité-prix pour la liberté que ça donne. »", "Côté fringues, vous avez compris le principe : il faut avoir l’air bien habillé sans avoir l’air de s’être habillé pour être bien habillé. Veja aux pieds, pantalon Octobre, chemise Asphalte décontractée. Vous avez dépensé 150 € dans une pièce qui ressemble étrangement à celle d’Uniqlo à 39 €, mais vous savez que la différence est dans la coupe.", "Vous aimez les petites adresses avec trois tables dehors, une carte courte, du vin nature et un serveur qui commence par « Vous connaissez le concept ? ». Vous y emmenez vos amis en disant : « J’ai une adresse sympa, c’est un pote qui... »", "Vous faites du running, du padel, de la salle ou du pilates. Vous avez une montre connectée qui vous explique que vous avez mal dormi mais vous appelez ça « écouter son corps ».", "Voiture électrique, intelligence artificielle, batteries, nucléaire, fusion, nouvelles protéines, géo-ingénierie : Sincèrement progressiste, vous voulez surtout que le progrès rende votre mode de vie compatible avec vos convictions.", "Vous avez peut-être quitté un grand groupe pour une start-up parce que vous vouliez « retrouver du sens »."], "phrase": "« J’essaie juste d’avoir un bon équilibre. »", "ennemi": "le mec qui transforme chaque dîner en débat sur le capitalisme.", "introSec": "Il y a en vous un fond de start-up : vous avez déjà dit « on se cale un point » à quelqu’un qui voulait juste dire bonjour.", "introRes": "Il vous est arrivé de dire « je te fais un petit retour » à un ami, après un dîner."}, "anti-bobo": {"shortLabel": "Normcore (ou presque)", "color": "var(--c-antibobo)", "traits": ["Simplicité", "Pragmatisme", "Déni"], "name": "LE NORMCORE (OU PRESQUE)", "emoji": "🧢", "tagline": "« Je vis à Paris, mais je refuse de participer à votre délire. »", "body": ["Félicitations : vous êtes le grain de sable dans la machine à bobo. Enfin, c’est ce que vous répétez à qui veut l’entendre. Vous habitez Paris, vous aimez sortir, bien manger, boire des coups, et vous avez déjà payé 17 € un cocktail sans que cela vous fasse particulièrement plaisir. Mais vous refusez catégoriquement qu’on vous explique que ce prix est normal parce que le lieu possède « une vraie identité ».", "Vous n’avez pas besoin que chaque aspect de votre existence soit une déclaration de goût. Vous travaillez, vous sortez, vous voyez vos potes, vous partez en vacances. Vous essayez surtout de ne pas transformer votre vie en projet personnel à optimiser.", "Vous aimez les bonnes choses, évidemment : un bon resto à carte courte, une bonne bouteille et une petite terrasse. Mais votre limite psychologique est claire : à partir du moment où un café coûte 6,50 € et que le serveur vous explique qu’il provient d’une micro-ferme équitable d’Éthiopie torréfiée à Montreuil, vous commencez à soupçonner qu’on vous prend pour un con.", "Vous avez peut-être même une Veja dans votre placard. Mais vous refusez de reconnaître que cela fait de vous un bobo.", "Au fond, vous n’êtes pas contre les bobos : vous êtes contre le fait qu’on vous range avec eux."], "phrase": "« Les gars, vous vous prenez vraiment trop la tête. »", "ennemi": "le mec qui vous explique pourquoi son café à 6,50 € est « une expérience ».", "introSec": "Une part de vous trouve que ça fait beaucoup d’histoires pour un café. Elle a raison, mais elle a quand même commandé le flat white.", "introRes": "Il vous reste un réflexe de « bon, ça va » devant les menus à rallonge. Il tient jusqu’à l’arrivée du vin nature."}}
+</script>
+
+<script>
+(function(){
+  const sections = JSON.parse(document.getElementById('quizData').textContent);
+  const personaMap = JSON.parse(document.getElementById('personaMapData').textContent); // qid -> [personaKey per letter A..E]
+  const personaMeta = JSON.parse(document.getElementById('personaMetaData').textContent); // key -> meta
+  const root = document.getElementById('quizRoot');
+  const letters = ['A','B','C','D','E','F','G','H'];
+
+  // Order used for the rosace (clockwise from top), matching the reference layout
+  const ROSACE_ORDER = ['bobo-intello','bobo-premium','bobo-techbro','anti-bobo','bobo-engage'];
+  const SECONDARY_THRESHOLD = 15; // pourcentage à partir duquel un profil est secondaire (sinon résiduel)
+  const DOMINANT_INTRO = "Résultat : c’est vous. Vous allez protester, mais ça fait partie du profil.";
+
+  const sectionLineColors = ['#FFCD00','#0064B0','#9F9825','#C04191','#F28E42',
+                       '#6EC4E8','#8D5E2A','#D6A200','#0B8B47','#98D4E2','#A83A3A'];
+
+  let totalQuestions = 0;
+  sections.forEach(s => totalQuestions += s.questions.length);
+
+  function escapeHtml(str){
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Escapes HTML first, then turns **word** markers (added server-side around proper
+  // nouns) into <strong> tags — safe because escaping never touches the * characters.
+  function formatText(str){
+    return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+
+  // ---------------- Build quiz DOM ----------------
+  sections.forEach((section, sIdx) => {
+    const color = sectionLineColors[sIdx % sectionLineColors.length];
+
+    const sh = document.createElement('div');
+    sh.className = 'section-header';
+    sh.innerHTML = `<span class="badge" style="background:${color}">${section.id}</span><h2>${escapeHtml(section.title)}</h2>`;
+    root.appendChild(sh);
+
+    section.questions.forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'qcard';
+      card.id = 'card-' + q.qid;
+
+      let stemHtml = '';
+      if (q.stem && q.stem.length){
+        if (q.stem.length > 1){
+          stemHtml = '<div class="stem">' + q.stem.map((line,i) => {
+            if (i === 0) return `<p>${formatText(line)}</p>`;
+            return `<p class="scenario-line">${formatText(line)}</p>`;
+          }).join('') + '</div>';
+        } else {
+          stemHtml = `<div class="stem"><p class="question-line">${formatText(q.stem[0])}</p></div>`;
+        }
+      }
+
+      let optionsHtml = '<div class="options">';
+      q.options.forEach((opt, oIdx) => {
+        const letter = letters[oIdx];
+        optionsHtml += `
+          <div class="option" data-qid="${q.qid}" data-letter="${letter}" role="button" tabindex="0" aria-pressed="false">
+            <span class="letter">${letter}</span>
+            <span class="text">« ${formatText(opt)} »</span>
+            <span class="weight-badge"></span>
+          </div>`;
+      });
+      optionsHtml += '</div>';
+
+      card.innerHTML = `
+        <div class="qid">${q.qid}</div>
+        <h3>${escapeHtml(q.title)}</h3>
+        ${stemHtml}
+        ${optionsHtml}
+      `;
+      root.appendChild(card);
+    });
+  });
+
+  // ---------------- Interactivity: answering (principale 70% / secondaire 30%) ----------------
+  const answers = {}; // qid -> {principal: letter|null, secondary: letter|null}
+
+  function getState(qid){
+    if (!answers[qid]) answers[qid] = {principal:null, secondary:null};
+    return answers[qid];
+  }
+
+  function handleOptionActivate(optionEl){
+    const qid = optionEl.dataset.qid;
+    const letter = optionEl.dataset.letter;
+    const state = getState(qid);
+
+    if (state.principal === letter){
+      // remove principal; promote secondary if present
+      state.principal = state.secondary;
+      state.secondary = null;
+    } else if (state.secondary === letter){
+      // remove secondary only
+      state.secondary = null;
+    } else if (state.principal === null){
+      state.principal = letter;
+    } else if (state.secondary === null){
+      state.secondary = letter;
+    } else {
+      // both filled: replace secondary, keep principal
+      state.secondary = letter;
+    }
+
+    renderQuestionState(qid);
+    if (resultsShown) resultsDirty = true;
+    updateHint(qid);
+    updateProgress();
+  }
+
+  function renderQuestionState(qid){
+    const card = document.getElementById('card-' + qid);
+    const state = getState(qid);
+    card.querySelectorAll('.option').forEach(opt => {
+      const letter = opt.dataset.letter;
+      const badge = opt.querySelector('.weight-badge');
+      opt.classList.remove('principal','secondaire');
+      opt.setAttribute('aria-pressed','false');
+      badge.textContent = '';
+      if (letter === state.principal){
+        opt.classList.add('principal');
+        opt.setAttribute('aria-pressed','true');
+        badge.textContent = 'Principale · 70%';
+        if (!state.secondary) badge.textContent = 'Réponse · 100%';
+      } else if (letter === state.secondary){
+        opt.classList.add('secondaire');
+        opt.setAttribute('aria-pressed','true');
+        badge.textContent = 'Secondaire · 30%';
+      }
+    });
+    card.classList.toggle('answered', !!state.principal);
+  }
+
+  root.addEventListener('click', (e) => {
+    const opt = e.target.closest('.option');
+    if (!opt) return;
+    handleOptionActivate(opt);
+  });
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const opt = e.target.closest('.option');
+    if (!opt) return;
+    e.preventDefault();
+    handleOptionActivate(opt);
+  });
+
+  // ---------------- Progression par rubrique ----------------
+  const progressTrack = document.getElementById('progressTrack');
+  const segFills = sections.map((s, i) => {
+    const seg = document.createElement('span');
+    seg.className = 'seg';
+    seg.style.flex = String(s.questions.length);
+    const fill = document.createElement('i');
+    fill.style.background = sectionLineColors[i % sectionLineColors.length];
+    seg.appendChild(fill);
+    progressTrack.appendChild(seg);
+    return fill;
+  });
+
+  function answeredCount(){
+    return Object.keys(answers).filter(qid => answers[qid].principal).length;
+  }
+
+  function updateProgress(){
+    const count = answeredCount();
+    sections.forEach((s, i) => {
+      const done = s.questions.filter(q => answers[q.qid] && answers[q.qid].principal).length;
+      segFills[i].style.width = Math.round(100 * done / s.questions.length) + '%';
+    });
+    document.getElementById('progressLabel').textContent = `${count} / ${totalQuestions} répondu`;
+    updateFloat();
+    updateSectionLabel();
+  }
+
+  function allQuestionIds(){
+    const ids = [];
+    sections.forEach(s => s.questions.forEach(q => ids.push(q.qid)));
+    return ids;
+  }
+
+  // ---------------- Scoring ----------------
+  function computeScores(ids){
+    const counts = {};
+    ROSACE_ORDER.forEach(k => counts[k] = 0);
+    ids.forEach(id => {
+      const state = answers[id];
+      const pIdx = letters.indexOf(state.principal);
+      const pKey = personaMap[id][pIdx];
+      if (counts[pKey] === undefined) counts[pKey] = 0;
+
+      if (state.secondary){
+        const sIdx = letters.indexOf(state.secondary);
+        const sKey = personaMap[id][sIdx];
+        if (counts[sKey] === undefined) counts[sKey] = 0;
+        counts[pKey] += 0.7;
+        counts[sKey] += 0.3;
+      } else {
+        counts[pKey] += 1;
+      }
+    });
+    const scores = {};
+    Object.keys(counts).forEach(k => {
+      scores[k] = (counts[k] / ids.length) * 100;
+    });
+    return scores;
+  }
+
+  // Arrondi au plus fort reste : les 5 % affichés font toujours 100
+  function roundedPercents(scores){
+    const base = {}, rest = [];
+    let total = 0;
+    ROSACE_ORDER.forEach((k,i) => {
+      const v = scores[k] || 0;
+      base[k] = Math.floor(v + 1e-9);
+      total += base[k];
+      rest.push({k, frac: v - base[k], i});
+    });
+    rest.sort((a,b) => (b.frac - a.frac) || (a.i - b.i));
+    for (let n = 0; n < 100 - total && n < rest.length; n++) base[rest[n].k]++;
+    return base;
+  }
+
+  function getComputedColor(key){
+    const meta = personaMeta[key];
+    const varMatch = /var\((--[a-z-]+)\)/.exec(meta.color);
+    if (!varMatch) return meta.color;
+    const val = getComputedStyle(document.documentElement).getPropertyValue(varMatch[1]).trim();
+    return val || '#221F1B';
+  }
+
+  // ---------------- Radar / Rosace chart ----------------
+  function buildRadarSVG(scores, top1, top2){
+    const cx = 500, cy = 460;
+    const maxR = 230;
+    const n = ROSACE_ORDER.length;
+
+    // Auto-scale the axis to how spread out the actual scores are, instead of a
+    // fixed 0-100: with 5 categories the top score rarely reaches 100, so a fixed
+    // scale leaves the whole shape bunched near the centre. Snap to the smallest
+    // "nice" ceiling (50 or 100) that comfortably fits the highest score.
+    const maxScoreValue = Math.max(...ROSACE_ORDER.map(k => scores[k]||0));
+    const axisMax = maxScoreValue > 50 ? 100 : 50;
+    const gridLevels = axisMax === 50 ? [10,20,30,40,50] : [20,40,60,80,100];
+
+    function pointFor(idx, value, radius){
+      const angle = (-90 + idx * (360/n)) * Math.PI/180;
+      const r = (value/axisMax) * (radius===undefined?maxR:radius);
+      return [cx + r*Math.cos(angle), cy + r*Math.sin(angle)];
+    }
+    function dirFor(idx){
+      const angle = (-90 + idx * (360/n)) * Math.PI/180;
+      return [Math.cos(angle), Math.sin(angle)];
+    }
+
+    const pct = roundedPercents(scores);
+    const compact = window.matchMedia('(max-width: 640px)').matches;
+    const vbY = compact ? 70 : 0, vbH = compact ? 770 : 900;
+    let svg = `<svg viewBox="0 ${vbY} 1000 ${vbH}" style="--oy:${460 - vbY}px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rosace de boboïtude">`;
+
+    // ---- colour petals (aplats francs, sans dégradé) behind the chart ----
+    svg += `<rect x="0" y="0" width="1000" height="900" fill="#F7F4EA"/>`;
+    ROSACE_ORDER.forEach((key,i) => {
+      const [dx,dy] = dirFor(i);
+      const color = getComputedColor(key);
+      const bx = cx + dx*135, by = cy + dy*135;
+      svg += `<circle cx="${bx}" cy="${by}" r="225" fill="${color}" fill-opacity="0.5"/>`;
+    });
+    // soft light wash so the score-reading area in the middle stays legible
+    svg += `<circle cx="${cx}" cy="${cy}" r="${maxR+48}" fill="#F7F4EA" fill-opacity="0.6"/>`;
+
+    // ---- grid pentagons ----
+    gridLevels.forEach(lvl => {
+      let pts = [];
+      for (let i=0;i<n;i++){ pts.push(pointFor(i, lvl).join(',')); }
+      svg += `<polygon points="${pts.join(' ')}" fill="none" stroke="#ffffff" stroke-width="2.8" opacity="0.95"/>`;
+      svg += `<polygon points="${pts.join(' ')}" fill="none" stroke="#5C5648" stroke-width="1.2" opacity="0.55"/>`;
+    });
+
+    // ---- axis lines ----
+    ROSACE_ORDER.forEach((key, i) => {
+      const [x,y] = pointFor(i, axisMax);
+      svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#ffffff" stroke-width="2.8" opacity="0.95"/>`;
+      svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#5C5648" stroke-width="1.2" opacity="0.55"/>`;
+    });
+
+    // grid level numbers along top axis
+    gridLevels.forEach(lvl => {
+      const [x,y] = pointFor(0, lvl);
+      svg += `<text x="${x+8}" y="${y-4}" font-size="${compact ? 19 : 12}" fill="#6F6858" font-family="Libre Franklin, sans-serif">${lvl}</text>`;
+    });
+
+    // ---- data polygon ----
+    const dataPts = ROSACE_ORDER.map((key,i) => pointFor(i, Math.max(scores[key]||0, 2)));
+    svg += '<g class="radar-grow">';
+    let dataPtsStr = dataPts.map(p=>p.join(',')).join(' ');
+    svg += `<polygon points="${dataPtsStr}" fill="#221F1B" fill-opacity="0.12" stroke="#221F1B" stroke-width="3"/>`;
+
+    ROSACE_ORDER.forEach((key,i) => {
+      svg += `<line x1="${cx}" y1="${cy}" x2="${dataPts[i][0]}" y2="${dataPts[i][1]}" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="1,4" opacity="0.9"/>`;
+    });
+
+    // data vertices with score labels (kept smaller so the centre-of-gravity marker drawn next stays visible)
+    ROSACE_ORDER.forEach((key,i) => {
+      const [x,y] = dataPts[i];
+      const color = getComputedColor(key);
+      const isTop = key === top1;
+      svg += `<circle cx="${x}" cy="${y}" r="${compact ? (isTop ? 27 : 23) : (isTop ? 20 : 16)}" fill="#fff" stroke="${color}" stroke-width="${isTop ? 5 : 3.5}"/>`;
+      svg += `<text x="${x}" y="${y + (compact ? 7 : 5)}" font-size="${compact ? (pct[key] >= 100 ? 17 : 21) : (pct[key] >= 100 ? 11.5 : (isTop ? 15 : 13.5))}" font-weight="700" text-anchor="middle" fill="#221F1B" font-family="Libre Franklin, sans-serif">${pct[key]}</text>`;
+    });
+
+    svg += '</g>';
+    // ---- true centre of gravity: centroid of the 5 score vertices (drawn last, always on top) ----
+    const centroidX = dataPts.reduce((s,p) => s+p[0], 0) / dataPts.length;
+    const centroidY = dataPts.reduce((s,p) => s+p[1], 0) / dataPts.length;
+    svg += `<line x1="${cx}" y1="${cy}" x2="${centroidX}" y2="${centroidY}" stroke="#221F1B" stroke-width="1" opacity="0.25"/>`;
+    svg += `<circle cx="${centroidX}" cy="${centroidY}" r="16" fill="#221F1B" opacity="0.16"/>`;
+    svg += `<circle cx="${centroidX}" cy="${centroidY}" r="9" fill="#221F1B" stroke="#fff" stroke-width="3"/>`;
+    svg += `<line x1="${centroidX-14}" y1="${centroidY}" x2="${centroidX+14}" y2="${centroidY}" stroke="#fff" stroke-width="1.8"/>`;
+    svg += `<line x1="${centroidX}" y1="${centroidY-14}" x2="${centroidX}" y2="${centroidY+14}" stroke="#fff" stroke-width="1.8"/>`;
+
+    // ---- axis clusters: icon badge + name + traits ----
+    ROSACE_ORDER.forEach((key,i) => {
+      const [dx,dy] = dirFor(i);
+      const ax = cx + dx*288, ay = cy + dy*288;
+      const meta = personaMeta[key];
+      const color = getComputedColor(key);
+
+      svg += `<circle cx="${ax}" cy="${ay-(compact?46:40)}" r="${compact?36:28}" fill="${color}" stroke="#fff" stroke-width="4"/>`;
+      svg += `<text x="${ax}" y="${ay-(compact?34:31)}" font-size="${compact?32:25}" text-anchor="middle" font-family="Libre Franklin, sans-serif">${meta.emoji}</text>`;
+
+      const words = meta.shortLabel.split(' ');
+      let nameTspans;
+      if (words.length > 1){
+        nameTspans = `<tspan x="${ax}" dy="0">${escapeHtml(words[0])}</tspan><tspan x="${ax}" dy="${compact?30:20}">${escapeHtml(words.slice(1).join(' '))}</tspan>`;
+      } else {
+        nameTspans = `<tspan x="${ax}" dy="0">${escapeHtml(meta.shortLabel)}</tspan>`;
+      }
+      const nameY = compact ? (words.length > 1 ? ay + 22 : ay + 30) : (words.length > 1 ? ay + 3 : ay + 11);
+      svg += `<text x="${ax}" y="${nameY}" font-size="${compact?28:18}" font-weight="700" text-anchor="middle" fill="${color}" font-family="Fraunces, serif" paint-order="stroke" stroke="#F7F4EA" stroke-width="6" stroke-linejoin="round">${nameTspans}</text>`;
+
+      const traitsY = ay + (words.length > 1 ? 40 : 32);
+      if (!compact) svg += `<text x="${ax}" y="${traitsY}" font-size="13" text-anchor="middle" fill="#4A4538" font-family="Libre Franklin, sans-serif" paint-order="stroke" stroke="#F7F4EA" stroke-width="5" stroke-linejoin="round">${escapeHtml(meta.traits.slice(0,3).join(' · '))}</text>`;
+    });
+
+    svg += `<text x="500" y="${compact ? 815 : 884}" font-size="${compact ? 22 : 13}" text-anchor="middle" fill="#6F6858" font-family="Libre Franklin, sans-serif">${axisMax === 50 ? (compact ? 'Échelle : 0 à 50 % (zoom automatique)' : 'Échelle de la rosace : 0 à 50 % (zoom automatique, vos scores sont plutôt répartis)') : (compact ? 'Échelle : 0 à 100 %' : 'Échelle de la rosace : 0 à 100 %')}</text>`;
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function buildGravityCaption(top1, top2){
+    const m1 = personaMeta[top1], m2 = personaMeta[top2];
+    return `
+      <div class="gravity-caption">
+        <span class="gravity-caption-label">⊕ Centre de gravité</span>
+        <span class="gravity-caption-value">${escapeHtml(m1.shortLabel)} × ${escapeHtml(m2.shortLabel)}</span>
+      </div>
+    `;
+  }
+
+  // ---------------- Legend ----------------
+  function openCard(key){
+    const card = document.getElementById('pcard-' + key);
+    if (!card) return;
+    card.open = true;
+    card.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function buildLegend(scores){
+    const container = document.getElementById('personaLegend');
+    container.innerHTML = '';
+    const pct = roundedPercents(scores);
+    const sorted = [...ROSACE_ORDER].sort((a,b) => (pct[b] - pct[a]) || (ROSACE_ORDER.indexOf(a) - ROSACE_ORDER.indexOf(b)));
+    sorted.forEach(key => {
+      const meta = personaMeta[key];
+      const color = getComputedColor(key);
+      const row = document.createElement('div');
+      row.className = 'persona-row';
+      row.tabIndex = 0;
+      row.setAttribute('role','button');
+      row.setAttribute('aria-label', 'Lire le profil ' + meta.shortLabel);
+      row.innerHTML = `
+        <div class="persona-row-top">
+          <span class="persona-icon" style="background:${color}">${meta.emoji}</span>
+          <span class="persona-row-label">${escapeHtml(meta.shortLabel)}</span>
+          <span class="persona-row-score">${pct[key]} %</span>
+        </div>
+        <span class="persona-row-track"><span class="persona-row-fill" style="background:${color}"></span></span>
+        <p class="persona-row-punchline">${escapeHtml(meta.phrase)}</p>
+      `;
+      row.addEventListener('click', () => openCard(key));
+      row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openCard(key); } });
+      container.appendChild(row);
+      requestAnimationFrame(() => {
+        row.querySelector('.persona-row-fill').style.width = pct[key] + '%';
+      });
+    });
+  }
+
+  // ---------------- Les 5 profils : le dominant ouvert, les autres repliés ----------------
+  function introFor(key, rank, p){
+    if (p <= 0) return '';
+    if (rank === 0) return DOMINANT_INTRO;
+    const meta = personaMeta[key];
+    return p >= SECONDARY_THRESHOLD ? meta.introSec : meta.introRes;
+  }
+
+  function personaCardHtml(key, rank, p){
+    const meta = personaMeta[key];
+    const color = getComputedColor(key);
+    const bodyHtml = meta.body.map(t => `<p>${escapeHtml(t)}</p>`).join('');
+    const intro = introFor(key, rank, p);
+    return `
+      <details class="persona-final pcard${p === 0 ? ' pcard-zero' : ''}" id="pcard-${key}" ${rank === 0 ? 'open' : ''} style="--i:${rank}; background:linear-gradient(160deg, ${shade(color,-10)}, ${shade(color,-32)})">
+        <summary class="pcard-head">
+          <span class="pcard-title">
+            <h2>${meta.emoji} ${escapeHtml(meta.name)}</h2>
+            ${intro ? `<span class="pcard-intro">${escapeHtml(intro)}</span>` : ''}
+          </span>
+          <span class="pcard-pct">${p} %</span>
+          <span class="pcard-bar"><i style="width:${p}%"></i></span>
+        </summary>
+        <div class="pcard-body">
+          <p class="tagline">${escapeHtml(meta.tagline)}</p>
+          <div class="body-text">${bodyHtml}</div>
+          <div class="meta-row">
+            <div class="meta-chip"><b>Phrase fétiche</b>${escapeHtml(meta.phrase)}</div>
+            <div class="meta-chip"><b>Ennemi naturel</b>${escapeHtml(meta.ennemi)}</div>
+          </div>
+        </div>
+      </details>
+    `;
+  }
+
+  function buildPersonaFinal(scores){
+    const pct = roundedPercents(scores);
+    const sorted = [...ROSACE_ORDER].sort((a,b) => (pct[b] - pct[a]) || (ROSACE_ORDER.indexOf(a) - ROSACE_ORDER.indexOf(b)));
+    const container = document.getElementById('personaFinalContainer');
+    container.innerHTML = `
+      <div class="kicker2 kicker2-standalone">Votre profil dominant, puis les quatre autres</div>
+      ${sorted.map((k,i) => personaCardHtml(k, i, pct[k])).join('')}
+    `;
+  }
+
+  function shade(hex, percent){
+    const h = hex.replace('#','');
+    const num = parseInt(h.length===3 ? h.split('').map(c=>c+c).join('') : h, 16);
+    let r = (num >> 16) + Math.round(255*(percent/100));
+    let g = ((num >> 8) & 0x00FF) + Math.round(255*(percent/100));
+    let b = (num & 0x0000FF) + Math.round(255*(percent/100));
+    r = Math.max(0,Math.min(255,r));
+    g = Math.max(0,Math.min(255,g));
+    b = Math.max(0,Math.min(255,b));
+    return `#${(r<<16 | g<<8 | b).toString(16).padStart(6,'0')}`;
+  }
+
+  // ---------------- Reveal flow ----------------
+  const MIN_ANSWERS_REQUIRED = 10;
+
+  document.getElementById('revealBtn').addEventListener('click', () => {
+    const allIds = allQuestionIds();
+    const answeredIds = allIds.filter(id => answers[id] && answers[id].principal);
+    const missingNote = document.getElementById('missingNote');
+    const output = document.getElementById('profileOutput');
+
+    if (answeredIds.length < MIN_ANSWERS_REQUIRED){
+      const remaining = MIN_ANSWERS_REQUIRED - answeredIds.length;
+      const label = remaining > 1 ? 'réponses principales' : 'réponse principale';
+      missingNote.textContent = `Encore ${remaining} ${label} pour débloquer votre profil (minimum ${MIN_ANSWERS_REQUIRED} questions sur ${totalQuestions} — vous en avez répondu ${answeredIds.length}).`;
+      missingNote.classList.add('show');
+      output.classList.remove('show');
+      const firstUnanswered = allIds.find(id => !(answers[id] && answers[id].principal));
+      const firstMissing = firstUnanswered && document.getElementById('card-' + firstUnanswered);
+      if (firstMissing) firstMissing.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+
+    missingNote.classList.remove('show');
+    resultsShown = true; resultsDirty = false;
+
+    const ids = answeredIds; // score only on what was actually answered
+    const scores = computeScores(ids);
+    const pctAll = roundedPercents(scores);
+    const sorted = [...ROSACE_ORDER].sort((a,b) => (pctAll[b] - pctAll[a]) || (ROSACE_ORDER.indexOf(a) - ROSACE_ORDER.indexOf(b)));
+    const top1 = sorted[0], top2 = sorted[1];
+
+    document.getElementById('radarChartContainer').innerHTML = buildRadarSVG(scores, top1, top2) + buildGravityCaption(top1, top2);
+    document.getElementById('radarChartContainer').dataset.compact = String(window.matchMedia('(max-width: 640px)').matches);
+    buildLegend(scores);
+    buildPersonaFinal(scores);
+    lastScores = scores;
+    document.getElementById('shareNote').textContent = '';
+    updateFloat();
+
+    // detailed table (kept as a collapsible appendix) — only the answered questions
+    const summaryParts = ids.map(id => {
+      const st = answers[id];
+      return st.secondary ? `${id} = ${st.principal} (70%) + ${st.secondary} (30%)` : `${id} = ${st.principal} (100%)`;
+    });
+    document.getElementById('summaryString').textContent = summaryParts.join(' ; ') + (ids.length < allIds.length ? ` — (${ids.length}/${allIds.length} questions répondues)` : '');
+
+    const tbody = document.getElementById('summaryTableBody');
+    tbody.innerHTML = '';
+    ids.forEach(id => {
+      const st = answers[id];
+      const tr = document.createElement('tr');
+      const reponse = st.secondary ? `${st.principal} (70%) + ${st.secondary} (30%)` : `${st.principal} (100%)`;
+      const optEls = document.querySelectorAll(`#card-${id} .option`);
+      let principalText = '', secondaryText = '';
+      optEls.forEach(o => {
+        if (o.dataset.letter === st.principal) principalText = o.querySelector('.text').textContent;
+        if (o.dataset.letter === st.secondary) secondaryText = o.querySelector('.text').textContent;
+      });
+      const shortP = principalText.length > 70 ? principalText.slice(0,70).trim()+'…' : principalText;
+      const detail = st.secondary ? `${shortP} …` : shortP;
+      tr.innerHTML = `<td>${id}</td><td class="letter-cell">${reponse}</td><td class="opt-cell">${escapeHtml(detail)}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    output.classList.add('show');
+    output.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  document.getElementById('detailsToggle').addEventListener('click', () => {
+    const block = document.getElementById('detailsBlock');
+    const isShown = block.classList.toggle('show');
+    document.getElementById('detailsToggle').textContent = isShown
+      ? 'Masquer le détail de mes réponses'
+      : 'Voir le détail de mes réponses';
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('Réinitialiser toutes vos réponses ?')) return;
+    Object.keys(answers).forEach(k => delete answers[k]);
+    root.querySelectorAll('.option').forEach(o => {
+      o.classList.remove('principal','secondaire');
+      o.setAttribute('aria-pressed','false');
+      o.querySelector('.weight-badge').textContent = '';
+    });
+    root.querySelectorAll('.qcard').forEach(c => c.classList.remove('answered'));
+    document.getElementById('profileOutput').classList.remove('show');
+    document.getElementById('detailsBlock').classList.remove('show');
+    document.getElementById('detailsToggle').textContent = 'Voir le détail de mes réponses';
+    document.getElementById('missingNote').classList.remove('show');
+    updateProgress();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+
+  // ---------------- v1.7 : état, indice, rubrique courante, bouton flottant ----------------
+  let resultsShown = false, resultsDirty = false, lastScores = null, hintDone = false;
+  const firstQid = sections[0].questions[0].qid;
+
+  // indice « réponse secondaire » sous la première question
+  const firstCard = document.getElementById('card-' + firstQid);
+  const hintEl = document.createElement('p');
+  hintEl.className = 'hint'; hintEl.hidden = true;
+  hintEl.textContent = 'Une deuxième réponse vous parle aussi ? Touchez-la : elle comptera pour 30 %. Touchez une réponse déjà choisie pour la retirer.';
+  firstCard.appendChild(hintEl);
+  function updateHint(qid){
+    if (hintDone) return;
+    const st = answers[firstQid];
+    if (qid !== firstQid){ hintEl.hidden = true; hintDone = true; return; }
+    if (st && st.secondary){ hintEl.hidden = true; hintDone = true; return; }
+    hintEl.hidden = !(st && st.principal);
+  }
+
+  // rubrique courante dans la barre collante
+  const headers = [...root.querySelectorAll('.section-header')];
+  const resultsSection = document.querySelector('.results-section');
+  let ticking = false;
+  function updateSectionLabel(){
+    const el = document.getElementById('progressNow');
+    let idx = -1;
+    headers.forEach((hd, i) => { if (hd.getBoundingClientRect().top <= 90) idx = i; });
+    if (idx < 0 || resultsSection.getBoundingClientRect().top <= 90){ el.textContent = ''; return; }
+    const s = sections[idx];
+    const done = s.questions.filter(q => answers[q.qid] && answers[q.qid].principal).length;
+    el.textContent = `${s.title} · ${done}/${s.questions.length}`;
+  }
+  window.addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { ticking = false; updateSectionLabel(); updateFloatVisibility(); });
+  }, {passive:true});
+
+  // bouton flottant « Voir mon profil »
+  const floatBtn = document.getElementById('floatReveal');
+  let resultsInView = false;
+  function updateFloatVisibility(){
+    const r = resultsSection.getBoundingClientRect();
+    resultsInView = r.top < window.innerHeight * 0.6;
+  }
+  function updateFloat(){
+    updateFloatVisibility();
+    const n = answeredCount();
+    const show = n >= MIN_ANSWERS_REQUIRED && !resultsInView;
+    floatBtn.hidden = !show;
+    floatBtn.textContent = (resultsShown && resultsDirty) ? 'Mettre à jour mon profil' : (resultsShown ? 'Revoir mon profil' : `Voir mon profil (${n} réponses)`);
+  }
+  floatBtn.addEventListener('click', () => document.getElementById('revealBtn').click());
+  window.addEventListener('resize', () => { updateFloat(); if (resultsShown && lastScores) rerenderRadar(); });
+
+  function rerenderRadar(){
+    const pctAll = roundedPercents(lastScores);
+    const sorted = [...ROSACE_ORDER].sort((a,b) => (pctAll[b] - pctAll[a]) || (ROSACE_ORDER.indexOf(a) - ROSACE_ORDER.indexOf(b)));
+    const html = buildRadarSVG(lastScores, sorted[0], sorted[1]) + buildGravityCaption(sorted[0], sorted[1]);
+    const box = document.getElementById('radarChartContainer');
+    if (box.dataset.compact !== String(window.matchMedia('(max-width: 640px)').matches)){
+      box.innerHTML = html; box.dataset.compact = String(window.matchMedia('(max-width: 640px)').matches);
+    }
+  }
+
+  // thème clair / sombre
+  const themeBtn = document.getElementById('themeBtn');
+  const rootEl = document.documentElement;
+  try { const t = localStorage.getItem('bobo-theme'); if (t) rootEl.dataset.theme = t; } catch(e){}
+  function isDark(){ return rootEl.dataset.theme ? rootEl.dataset.theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  themeBtn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    rootEl.dataset.theme = next;
+    try { localStorage.setItem('bobo-theme', next); } catch(e){}
+  });
+
+  // ---------------- Partage : image du profil ----------------
+  function wrapLines(ctx, text, maxW){
+    const words = text.split(' '); const lines = []; let cur = '';
+    words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur); return lines;
+  }
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath();
+  }
+  async function buildShareCanvas(){
+    const scores = lastScores; const pct = roundedPercents(scores);
+    const sorted = [...ROSACE_ORDER].sort((a,b) => (pct[b] - pct[a]) || (ROSACE_ORDER.indexOf(a) - ROSACE_ORDER.indexOf(b)));
+    const top = sorted[0], meta = personaMeta[top], color = getComputedColor(top);
+    try { await Promise.all([document.fonts.load('700 64px Fraunces'), document.fonts.load('400 30px "Libre Franklin"'), document.fonts.load('700 30px "Libre Franklin"')]); } catch(e){}
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, W*0.3, H); g.addColorStop(0, shade(color,-10)); g.addColorStop(1, shade(color,-34));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.font = '700 30px "Libre Franklin", sans-serif'; ctx.globalAlpha = .85;
+    ctx.fillText('LE GRAND BOBOMÈTRE', W/2, 96); ctx.globalAlpha = 1;
+    ctx.font = '150px serif'; ctx.fillText(meta.emoji, W/2, 290);
+    ctx.font = '700 66px Fraunces, Georgia, serif';
+    let y = 380; wrapLines(ctx, meta.name, W-140).forEach(l => { ctx.fillText(l, W/2, y); y += 74; });
+    ctx.font = '700 170px Fraunces, Georgia, serif'; ctx.fillText(pct[top] + ' %', W/2, y + 120);
+    y += 175;
+    ctx.font = 'italic 34px Fraunces, Georgia, serif';
+    wrapLines(ctx, meta.tagline, W-200).slice(0,3).forEach(l => { ctx.fillText(l, W/2, y + 40); y += 46; });
+    // les 5 barres
+    const px = 90, pw = W-180, rowH = 78, py = Math.max(y + 46, 740), ph = rowH*5 + 40;
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; roundRect(ctx, px, py, pw, ph, 28); ctx.fill();
+    sorted.forEach((k, i) => {
+      const m = personaMeta[k], ry = py + 20 + i*rowH + 50;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '600 28px "Libre Franklin", sans-serif';
+      ctx.fillText((m.emoji + ' ' + m.shortLabel), px + 28, ry);
+      ctx.textAlign = 'right'; ctx.font = '700 28px "Libre Franklin", sans-serif'; ctx.fillText(pct[k] + ' %', px + pw - 28, ry);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; roundRect(ctx, px + 28, ry + 12, pw - 56, 10, 5); ctx.fill();
+      if (pct[k] > 0){ ctx.fillStyle = '#fff'; roundRect(ctx, px + 28, ry + 12, Math.max(10, (pw - 56) * pct[k] / 100), 10, 5); ctx.fill(); }
+    });
+    ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.globalAlpha = .9;
+    ctx.font = 'italic 30px Fraunces, Georgia, serif';
+    wrapLines(ctx, meta.phrase, W-220).slice(0,2).forEach((l, i) => ctx.fillText(l, W/2, H - 128 + i*40));
+    ctx.globalAlpha = .7; ctx.font = '400 26px "Libre Franklin", sans-serif'; ctx.fillText('Et vous, vous êtes quel bobo ?', W/2, H - 38);
+    ctx.globalAlpha = 1; return c;
+  }
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    const note = document.getElementById('shareNote');
+    if (!lastScores){ note.textContent = 'Calculez d’abord votre profil.'; return; }
+    note.textContent = 'Création de l’image…';
+    try {
+      const canvas = await buildShareCanvas();
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      const file = new File([blob], 'mon-profil-bobometre.png', {type:'image/png'});
+      if (navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file], title:'Mon profil au Grand Bobomètre'});
+        note.textContent = '';
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mon-profil-bobometre.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        note.textContent = 'Image enregistrée.';
+      }
+    } catch(err){
+      note.textContent = (err && err.name === 'AbortError') ? '' : 'Impossible de créer l’image sur cet appareil.';
+    }
+  });
+  window.__buildShareCanvas = buildShareCanvas;
+
+  updateProgress();
+  updateSectionLabel();
+})();
+
+</script>
+
+</body>
+</html>
