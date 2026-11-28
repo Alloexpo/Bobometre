@@ -721,8 +721,10 @@
   .pcard{margin-bottom:14px; padding:0;}
   .pcard > summary{list-style:none; cursor:pointer; padding:22px 26px 24px; display:grid; grid-template-columns:1fr auto; gap:6px 16px; align-items:center; position:relative;}
   .pcard > summary::-webkit-details-marker{display:none;}
-  .pcard > summary::after{content:"▾"; position:absolute; right:22px; bottom:5px; font-size:13px; opacity:.8; transition:transform .2s;}
-  .pcard[open] > summary::after{transform:rotate(180deg);}
+  .pcard > summary::after{content:"Lire le profil  ▾"; grid-column:1 / -1; justify-self:start; margin-top:6px; padding:8px 16px; min-height:36px; box-sizing:border-box; display:inline-flex; align-items:center; border:1.5px solid rgba(255,255,255,.55); border-radius:999px; font-size:13.5px; font-weight:700; letter-spacing:.01em; background:rgba(255,255,255,.12);}
+  .pcard[open] > summary::after{content:"Replier  ▴"; background:transparent; border-color:rgba(255,255,255,.35); font-weight:600;}
+  .pcard > summary:hover::after{background:rgba(255,255,255,.22);}
+  .pcard-hint{margin:6px 2px 12px; font-size:14px; color:var(--ink-soft);}
   .pcard-title h2{margin:0 0 6px; font-size:clamp(20px,3.6vw,26px);}
   .pcard-intro{display:block; font-size:14.5px; line-height:1.5; font-style:italic; opacity:.95; max-width:56ch;}
   .pcard-pct{font-family:'Fraunces', serif; font-weight:700; font-size:clamp(30px,6vw,44px); line-height:1;}
@@ -773,7 +775,8 @@
   .pcard{animation:rise .55s ease both; animation-delay:calc(var(--i, 0) * 90ms);}
   @keyframes rise{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
   .pcard-zero > summary{padding:12px 22px; grid-template-columns:1fr auto; gap:0 12px;}
-  .pcard-zero > summary::after{display:none;}
+  .pcard-zero > summary::after{content:"Lire le profil  ▾"; margin-top:4px; padding:4px 12px; min-height:0; font-size:12.5px; font-weight:600; background:transparent; border-color:rgba(255,255,255,.35);}
+  .pcard-zero[open] > summary::after{content:"Replier  ▴";}
   .pcard-zero .pcard-title h2{font-size:17px; margin:0; font-weight:600;}
   .pcard-zero .pcard-pct{font-size:20px;}
   .pcard-zero .pcard-bar{display:none;}
@@ -1370,6 +1373,7 @@ html:not([data-theme="light"]) .hint{background:rgba(217,164,65,0.12);}
     const container = document.getElementById('personaFinalContainer');
     container.innerHTML = `
       <div class="kicker2 kicker2-standalone">Votre profil dominant, puis les quatre autres</div>
+      <p class="pcard-hint">👆 Touchez un profil pour lire sa description complète.</p>
       ${sorted.map((k,i) => personaCardHtml(k, i, pct[k])).join('')}
     `;
   }
